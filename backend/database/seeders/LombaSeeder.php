@@ -11,8 +11,8 @@ class LombaSeeder extends Seeder
 {
     public function run(): void
     {
-        $penyelenggara1 = User::where('email', 'penyelenggara1@lomba.test')->firstOrFail();
-        $penyelenggara2 = User::where('email', 'penyelenggara2@lomba.test')->firstOrFail();
+        $user1 = User::where('email', 'user1@lomba.test')->firstOrFail();
+        $user2 = User::where('email', 'user2@lomba.test')->firstOrFail();
 
         $akademik = Kategori::where('nama', 'Akademik')->firstOrFail();
         $nonAkademik = Kategori::where('nama', 'Non-Akademik')->firstOrFail();
@@ -22,7 +22,7 @@ class LombaSeeder extends Seeder
 
         $items = [
             [
-                'user_id' => $penyelenggara1->id,
+                'user_id' => $user1->id,
                 'kategori_id' => $teknologi->id,
                 'judul' => 'Hackathon Inovasi Kampus Nasional',
                 'deskripsi' => 'Kompetisi pengembangan aplikasi solusi digital berbasis web dan seluler selama 48 jam.',
@@ -33,7 +33,7 @@ class LombaSeeder extends Seeder
                 'status' => Lomba::STATUS_TERBIT,
             ],
             [
-                'user_id' => $penyelenggara1->id,
+                'user_id' => $user1->id,
                 'kategori_id' => $akademik->id,
                 'judul' => 'Olimpiade Karya Tulis Ilmiah Mahasiswa',
                 'deskripsi' => 'Lomba penulisan karya ilmiah tingkat nasional bertema keberlanjutan dan energi hijau.',
@@ -44,7 +44,7 @@ class LombaSeeder extends Seeder
                 'status' => Lomba::STATUS_TERBIT,
             ],
             [
-                'user_id' => $penyelenggara2->id,
+                'user_id' => $user2->id,
                 'kategori_id' => $seni->id,
                 'judul' => 'Festival Desain Poster Edukasi',
                 'deskripsi' => 'Kompetisi desain poster digital bertema literasi digital untuk mahasiswa dan pelajar.',
@@ -55,7 +55,7 @@ class LombaSeeder extends Seeder
                 'status' => Lomba::STATUS_TERBIT,
             ],
             [
-                'user_id' => $penyelenggara2->id,
+                'user_id' => $user2->id,
                 'kategori_id' => $nonAkademik->id,
                 'judul' => 'Lomba Debat Bahasa Indonesia Terbuka',
                 'deskripsi' => 'Kompetisi debat parlementer tingkat perguruan tinggi dengan topik kebijakan publik.',
@@ -66,7 +66,7 @@ class LombaSeeder extends Seeder
                 'status' => Lomba::STATUS_TERBIT,
             ],
             [
-                'user_id' => $penyelenggara1->id,
+                'user_id' => $user1->id,
                 'kategori_id' => $olahraga->id,
                 'judul' => 'Turnamen Catur Cepat Antar Mahasiswa',
                 'deskripsi' => 'Turnamen catur cepat sistem Swiss tujuh babak untuk kategori putra dan putri.',
@@ -77,7 +77,7 @@ class LombaSeeder extends Seeder
                 'status' => Lomba::STATUS_MENUNGGU_KURASI,
             ],
             [
-                'user_id' => $penyelenggara2->id,
+                'user_id' => $user2->id,
                 'kategori_id' => $akademik->id,
                 'judul' => 'Kompetisi Bisnis Plan Mahasiswa 2026',
                 'deskripsi' => 'Rancangan rencana bisnis rintisan berbasis teknologi ramah lingkungan.',
@@ -88,7 +88,7 @@ class LombaSeeder extends Seeder
                 'status' => Lomba::STATUS_DRAFT,
             ],
             [
-                'user_id' => $penyelenggara2->id,
+                'user_id' => $user2->id,
                 'kategori_id' => $nonAkademik->id,
                 'judul' => 'Lomba Fotografi Arsitektur Kota',
                 'deskripsi' => 'Lomba fotografi tema ruang publik dan arsitektur perkotaan.',

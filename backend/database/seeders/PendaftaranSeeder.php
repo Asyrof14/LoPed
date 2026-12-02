@@ -11,8 +11,8 @@ class PendaftaranSeeder extends Seeder
 {
     public function run(): void
     {
-        $peserta1 = User::where('email', 'peserta1@lomba.test')->firstOrFail();
-        $peserta2 = User::where('email', 'peserta2@lomba.test')->firstOrFail();
+        $user1 = User::where('email', 'user1@lomba.test')->firstOrFail();
+        $user2 = User::where('email', 'user2@lomba.test')->firstOrFail();
 
         $hackathon = Lomba::where('judul', 'Hackathon Inovasi Kampus Nasional')->firstOrFail();
         $kti = Lomba::where('judul', 'Olimpiade Karya Tulis Ilmiah Mahasiswa')->firstOrFail();
@@ -20,19 +20,19 @@ class PendaftaranSeeder extends Seeder
 
         $entries = [
             [
-                'user_id' => $peserta1->id,
+                'user_id' => $user1->id,
                 'lomba_id' => $hackathon->id,
                 'status' => Pendaftaran::STATUS_TERDAFTAR,
                 'catatan' => 'Tim siap mengikuti hackathon kategori aplikasi seluler.',
             ],
             [
-                'user_id' => $peserta2->id,
+                'user_id' => $user2->id,
                 'lomba_id' => $kti->id,
                 'status' => Pendaftaran::STATUS_TERDAFTAR,
                 'catatan' => 'Abstrak sudah disiapkan.',
             ],
             [
-                'user_id' => $peserta1->id,
+                'user_id' => $user1->id,
                 'lomba_id' => $debat->id,
                 'status' => Pendaftaran::STATUS_DIBATALKAN,
                 'catatan' => 'Jadwal bentrok dengan kegiatan akademik.',

@@ -27,28 +27,6 @@ class UserFactory extends Factory
             'nama' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'password' => static::$password ??= Hash::make('password123'),
-            'role' => User::ROLE_PESERTA,
         ];
-    }
-
-    public function admin(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'role' => User::ROLE_ADMIN,
-        ]);
-    }
-
-    public function penyelenggara(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'role' => User::ROLE_PENYELENGGARA,
-        ]);
-    }
-
-    public function peserta(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'role' => User::ROLE_PESERTA,
-        ]);
     }
 }

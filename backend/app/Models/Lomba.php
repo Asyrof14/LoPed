@@ -82,22 +82,14 @@ class Lomba extends Model
     }
 
     /**
-     * Filter lomba visibility based on authenticated user role.
+     * Filter lomba visibility: published competitions plus competitions owned by the user.
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
-        if ($user->isAdmin()) {
-            return $query;
-        }
-
-        if ($user->isPenyelenggara()) {
-            return $query->where(function (Builder $q) use ($user) {
-                $q->where('status', self::STATUS_TERBIT)
-                    ->orWhere('user_id', $user->id);
-            });
-        }
-
-        return $query->where('status', self::STATUS_TERBIT);
+        return $query->where(function (Builder $q) use ($user) {
+            $q->where('status', self::STATUS_TERBIT)
+                ->orWhere('user_id', $user->id);
+        });
     }
 
     /**

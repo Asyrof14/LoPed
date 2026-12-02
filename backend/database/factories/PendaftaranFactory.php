@@ -20,7 +20,7 @@ class PendaftaranFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory()->peserta(),
+            'user_id' => User::factory(),
             'lomba_id' => Lomba::factory(),
             'status' => Pendaftaran::STATUS_TERDAFTAR,
             'catatan' => fake()->optional()->sentence(),

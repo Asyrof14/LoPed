@@ -62,12 +62,7 @@ class LombaController extends Controller
             $gambarPath = $request->file('gambar')->store('posters', 'public');
         }
 
-        $requestedStatus = $data['status'] ?? Lomba::STATUS_MENUNGGU_KURASI;
-        $status = $user->isAdmin()
-            ? $requestedStatus
-            : (in_array($requestedStatus, [Lomba::STATUS_DRAFT, Lomba::STATUS_MENUNGGU_KURASI], true)
-                ? $requestedStatus
-                : Lomba::STATUS_MENUNGGU_KURASI);
+        $requestedStatus = $data['status'] ?? Lomba::STATUS_TERBIT;
 
         $lomba = Lomba::create([
             'user_id' => $user->id,
@@ -79,7 +74,7 @@ class LombaController extends Controller
             'tanggal_buka' => $data['tanggal_buka'],
             'tanggal_tutup' => $data['tanggal_tutup'],
             'kuota' => $data['kuota'] ?? null,
-            'status' => $status,
+            'status' => $requestedStatus,
         ]);
 
         return ApiResponse::success(
@@ -93,18 +88,11 @@ class LombaController extends Controller
     {
         Gate::authorize('update', $lomba);
 
-        $user = $request->user();
         $data = $request->validated();
 
         if ($request->hasFile('gambar')) {
             $this->deleteLocalPoster($lomba->gambar);
             $data['gambar'] = $request->file('gambar')->store('posters', 'public');
-        }
-
-        if (isset($data['status']) && ! $user->isAdmin()) {
-            $data['status'] = in_array($data['status'], [Lomba::STATUS_DRAFT, Lomba::STATUS_MENUNGGU_KURASI], true)
-                ? $data['status']
-                : $lomba->status;
         }
 
         $lomba->update($data);

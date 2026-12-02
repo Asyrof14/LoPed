@@ -20,7 +20,7 @@ class LombaFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory()->penyelenggara(),
+            'user_id' => User::factory(),
             'kategori_id' => Kategori::factory(),
             'judul' => fake()->sentence(4),
             'deskripsi' => fake()->paragraph(3),

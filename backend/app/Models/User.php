@@ -15,16 +15,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
-    public const ROLE_ADMIN = 'admin';
-    public const ROLE_PENYELENGGARA = 'penyelenggara';
-    public const ROLE_PESERTA = 'peserta';
-
-    public const ROLES = [
-        self::ROLE_ADMIN,
-        self::ROLE_PENYELENGGARA,
-        self::ROLE_PESERTA,
-    ];
-
     /**
      * @var list<string>
      */
@@ -32,7 +22,6 @@ class User extends Authenticatable
         'nama',
         'email',
         'password',
-        'role',
     ];
 
     /**
@@ -67,20 +56,5 @@ class User extends Authenticatable
         return $this->belongsToMany(Lomba::class, 'pendaftaran', 'user_id', 'lomba_id')
             ->withPivot(['status', 'catatan'])
             ->withTimestamps();
-    }
-
-    public function isAdmin(): bool
-    {
-        return $this->role === self::ROLE_ADMIN;
-    }
-
-    public function isPenyelenggara(): bool
-    {
-        return $this->role === self::ROLE_PENYELENGGARA;
-    }
-
-    public function isPeserta(): bool
-    {
-        return $this->role === self::ROLE_PESERTA;
     }
 }

@@ -19,7 +19,6 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'nama' => $this->nama,
             'email' => $this->email,
-            'role' => $this->role,
         ];
     }
 }

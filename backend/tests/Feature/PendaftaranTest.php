@@ -13,12 +13,12 @@ class PendaftaranTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_peserta_dapat_mendaftar_ke_lomba_terbit(): void
+    public function test_pengguna_dapat_mendaftar_ke_lomba_terbit(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $lomba = Lomba::factory()->terbit()->create(['kuota' => 10]);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran', [
             'catatan' => 'Siap berpartisipasi.',
@@ -31,24 +31,24 @@ class PendaftaranTest extends TestCase
             ->assertJsonPath('data.lomba.sisa_kuota', 9);
 
         $this->assertDatabaseHas('pendaftaran', [
-            'user_id' => $peserta->id,
+            'user_id' => $user->id,
             'lomba_id' => $lomba->id,
             'status' => Pendaftaran::STATUS_TERDAFTAR,
         ]);
     }
 
-    public function test_peserta_mendaftar_dua_kali_ke_lomba_sama_mengembalikan_409(): void
+    public function test_pengguna_mendaftar_dua_kali_ke_lomba_sama_mengembalikan_409(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $lomba = Lomba::factory()->terbit()->create(['kuota' => 10]);
 
         Pendaftaran::factory()->create([
-            'user_id' => $peserta->id,
+            'user_id' => $user->id,
             'lomba_id' => $lomba->id,
             'status' => Pendaftaran::STATUS_TERDAFTAR,
         ]);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran');
 
@@ -57,12 +57,12 @@ class PendaftaranTest extends TestCase
             ->assertJsonPath('code', 'PENDAFTARAN_GANDA');
     }
 
-    public function test_peserta_mendaftar_ke_lomba_yang_sudah_tutup_mengembalikan_409(): void
+    public function test_pengguna_mendaftar_ke_lomba_yang_sudah_tutup_mengembalikan_409(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $lomba = Lomba::factory()->terbit()->ditutup()->create();
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran');
 
@@ -71,19 +71,19 @@ class PendaftaranTest extends TestCase
             ->assertJsonPath('code', 'PENDAFTARAN_DITUTUP');
     }
 
-    public function test_peserta_mendaftar_ke_lomba_dengan_kuota_penuh_mengembalikan_409(): void
+    public function test_pengguna_mendaftar_ke_lomba_dengan_kuota_penuh_mengembalikan_409(): void
     {
-        $peserta1 = User::factory()->peserta()->create();
-        $peserta2 = User::factory()->peserta()->create();
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
         $lomba = Lomba::factory()->terbit()->create(['kuota' => 1]);
 
         Pendaftaran::factory()->create([
-            'user_id' => $peserta1->id,
+            'user_id' => $user1->id,
             'lomba_id' => $lomba->id,
             'status' => Pendaftaran::STATUS_TERDAFTAR,
         ]);
 
-        Sanctum::actingAs($peserta2);
+        Sanctum::actingAs($user2);
 
         $response = $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran');
 
@@ -92,12 +92,12 @@ class PendaftaranTest extends TestCase
             ->assertJsonPath('code', 'KUOTA_PENUH');
     }
 
-    public function test_peserta_mendaftar_ke_lomba_belum_terbit_mengembalikan_409(): void
+    public function test_pengguna_mendaftar_ke_lomba_belum_terbit_mengembalikan_409(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $lomba = Lomba::factory()->menungguKurasi()->create();
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran');
 
@@ -106,32 +106,15 @@ class PendaftaranTest extends TestCase
             ->assertJsonPath('code', 'LOMBA_TIDAK_TERSEDIA');
     }
 
-    public function test_penyelenggara_dan_admin_tidak_dapat_mendaftar_ke_lomba(): void
+    public function test_pengguna_melihat_dan_membatalkan_pendaftaran_milik_sendiri(): void
     {
-        $lomba = Lomba::factory()->terbit()->create();
-
-        $penyelenggara = User::factory()->penyelenggara()->create();
-        Sanctum::actingAs($penyelenggara);
-        $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran')
-            ->assertStatus(403)
-            ->assertJsonPath('code', 'FORBIDDEN');
-
-        $admin = User::factory()->admin()->create();
-        Sanctum::actingAs($admin);
-        $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran')
-            ->assertStatus(403)
-            ->assertJsonPath('code', 'FORBIDDEN');
-    }
-
-    public function test_peserta_melihat_dan_membatalkan_pendaftaran_milik_sendiri(): void
-    {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $pendaftaran = Pendaftaran::factory()->create([
-            'user_id' => $peserta->id,
+            'user_id' => $user->id,
             'status' => Pendaftaran::STATUS_TERDAFTAR,
         ]);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $this->getJson('/api/v1/pendaftaran')
             ->assertStatus(200)
@@ -149,33 +132,33 @@ class PendaftaranTest extends TestCase
         ]);
     }
 
-    public function test_peserta_tidak_dapat_membatalkan_pendaftaran_milik_peserta_lain(): void
+    public function test_pengguna_tidak_dapat_membatalkan_pendaftaran_milik_pengguna_lain(): void
     {
-        $pemilik = User::factory()->peserta()->create();
-        $pesertaLain = User::factory()->peserta()->create();
+        $pemilik = User::factory()->create();
+        $penggunaLain = User::factory()->create();
         $pendaftaran = Pendaftaran::factory()->create([
             'user_id' => $pemilik->id,
             'status' => Pendaftaran::STATUS_TERDAFTAR,
         ]);
 
-        Sanctum::actingAs($pesertaLain);
+        Sanctum::actingAs($penggunaLain);
 
         $this->deleteJson('/api/v1/pendaftaran/' . $pendaftaran->id)
             ->assertStatus(403)
             ->assertJsonPath('code', 'FORBIDDEN');
     }
 
-    public function test_peserta_dapat_mendaftar_ulang_setelah_membatalkan(): void
+    public function test_pengguna_dapat_mendaftar_ulang_setelah_membatalkan(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $lomba = Lomba::factory()->terbit()->create(['kuota' => 5]);
 
         Pendaftaran::factory()->dibatalkan()->create([
-            'user_id' => $peserta->id,
+            'user_id' => $user->id,
             'lomba_id' => $lomba->id,
         ]);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran', [
             'catatan' => 'Daftar ulang.',
@@ -184,26 +167,26 @@ class PendaftaranTest extends TestCase
             ->assertJsonPath('data.catatan', 'Daftar ulang.');
     }
 
-    public function test_penyelenggara_hanya_melihat_pendaftar_lomba_miliknya_dan_tidak_bisa_membatalkan(): void
+    public function test_pembuat_lomba_dapat_melihat_pendaftar_lombanya_dengan_filter_lomba_id(): void
     {
-        $penyelenggaraA = User::factory()->penyelenggara()->create();
-        $penyelenggaraB = User::factory()->penyelenggara()->create();
+        $pembuatA = User::factory()->create();
+        $pembuatB = User::factory()->create();
 
-        $lombaA = Lomba::factory()->terbit()->create(['user_id' => $penyelenggaraA->id]);
-        $lombaB = Lomba::factory()->terbit()->create(['user_id' => $penyelenggaraB->id]);
+        $lombaA = Lomba::factory()->terbit()->create(['user_id' => $pembuatA->id]);
+        $lombaB = Lomba::factory()->terbit()->create(['user_id' => $pembuatB->id]);
 
         $pendaftaranA = Pendaftaran::factory()->create(['lomba_id' => $lombaA->id]);
         Pendaftaran::factory()->create(['lomba_id' => $lombaB->id]);
 
-        Sanctum::actingAs($penyelenggaraA);
+        Sanctum::actingAs($pembuatA);
 
-        $this->getJson('/api/v1/pendaftaran')
+        $this->getJson('/api/v1/pendaftaran?lomba_id=' . $lombaA->id)
             ->assertStatus(200)
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $pendaftaranA->id);
 
-        $this->deleteJson('/api/v1/pendaftaran/' . $pendaftaranA->id)
-            ->assertStatus(403)
-            ->assertJsonPath('code', 'FORBIDDEN');
+        $this->getJson('/api/v1/pendaftaran?lomba_id=' . $lombaB->id)
+            ->assertStatus(200)
+            ->assertJsonCount(0, 'data');
     }
 }

@@ -24,32 +24,27 @@ class LombaTest extends TestCase
             ->assertJsonPath('code', 'UNAUTHENTICATED');
     }
 
-    public function test_peserta_mencoba_membuat_lomba_mengembalikan_403(): void
+    public function test_pengguna_melihat_detail_draft_milik_orang_lain_mengembalikan_403(): void
     {
-        $peserta = User::factory()->peserta()->create();
-        $kategori = Kategori::factory()->create();
+        $pemilik = User::factory()->create();
+        $penggunaLain = User::factory()->create();
+        $lomba = Lomba::factory()->draft()->create(['user_id' => $pemilik->id]);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($penggunaLain);
 
-        $response = $this->postJson('/api/v1/lomba', [
-            'judul' => 'Lomba Tidak Sah',
-            'deskripsi' => 'Deskripsi lomba',
-            'kategori_id' => $kategori->id,
-            'tanggal_buka' => now()->toDateString(),
-            'tanggal_tutup' => now()->addDays(7)->toDateString(),
-        ]);
+        $response = $this->getJson('/api/v1/lomba/' . $lomba->id);
 
         $response->assertStatus(403)
             ->assertJsonPath('success', false)
             ->assertJsonPath('code', 'FORBIDDEN');
     }
 
-    public function test_penyelenggara_membuat_lomba_dengan_data_valid_mengembalikan_201(): void
+    public function test_pengguna_membuat_lomba_dengan_data_valid_mengembalikan_201(): void
     {
-        $penyelenggara = User::factory()->penyelenggara()->create();
+        $user = User::factory()->create();
         $kategori = Kategori::factory()->create(['nama' => 'Akademik']);
 
-        Sanctum::actingAs($penyelenggara);
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lomba', [
             'judul' => 'Hackathon Kampus 2026',
@@ -64,24 +59,24 @@ class LombaTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.judul', 'Hackathon Kampus 2026')
-            ->assertJsonPath('data.status', Lomba::STATUS_MENUNGGU_KURASI)
+            ->assertJsonPath('data.status', Lomba::STATUS_TERBIT)
             ->assertJsonPath('data.sisa_kuota', 40)
             ->assertJsonPath('data.kategori.nama', 'Akademik')
-            ->assertJsonPath('data.pemosting.id', $penyelenggara->id);
+            ->assertJsonPath('data.pemosting.id', $user->id);
 
         $this->assertDatabaseHas('lomba', [
             'judul' => 'Hackathon Kampus 2026',
-            'user_id' => $penyelenggara->id,
-            'status' => Lomba::STATUS_MENUNGGU_KURASI,
+            'user_id' => $user->id,
+            'status' => Lomba::STATUS_TERBIT,
         ]);
     }
 
     public function test_membuat_lomba_dengan_judul_kosong_mengembalikan_422(): void
     {
-        $penyelenggara = User::factory()->penyelenggara()->create();
+        $user = User::factory()->create();
         $kategori = Kategori::factory()->create();
 
-        Sanctum::actingAs($penyelenggara);
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lomba', [
             'judul' => '',
@@ -99,10 +94,10 @@ class LombaTest extends TestCase
 
     public function test_membuat_lomba_dengan_tanggal_tutup_sebelum_tanggal_buka_mengembalikan_422(): void
     {
-        $penyelenggara = User::factory()->penyelenggara()->create();
+        $user = User::factory()->create();
         $kategori = Kategori::factory()->create();
 
-        Sanctum::actingAs($penyelenggara);
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lomba', [
             'judul' => 'Lomba Tanggal Terbalik',
@@ -119,8 +114,8 @@ class LombaTest extends TestCase
 
     public function test_mengambil_lomba_dengan_id_tidak_ada_mengembalikan_404(): void
     {
-        $peserta = User::factory()->peserta()->create();
-        Sanctum::actingAs($peserta);
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
 
         $response = $this->getJson('/api/v1/lomba/999999');
 
@@ -129,38 +124,41 @@ class LombaTest extends TestCase
             ->assertJsonPath('code', 'NOT_FOUND');
     }
 
-    public function test_peserta_melihat_daftar_lomba_hanya_status_terbit(): void
+    public function test_pengguna_melihat_lomba_terbit_dan_miliknya_sendiri(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
+        $penggunaLain = User::factory()->create();
         $kategori = Kategori::factory()->create();
 
         Lomba::factory()->terbit()->create([
+            'user_id' => $penggunaLain->id,
             'kategori_id' => $kategori->id,
             'judul' => 'Lomba Terbit Satu',
         ]);
-        Lomba::factory()->menungguKurasi()->create([
+        Lomba::factory()->draft()->create([
+            'user_id' => $user->id,
             'kategori_id' => $kategori->id,
-            'judul' => 'Lomba Menunggu Kurasi',
+            'judul' => 'Draft Milik Sendiri',
         ]);
         Lomba::factory()->draft()->create([
+            'user_id' => $penggunaLain->id,
             'kategori_id' => $kategori->id,
-            'judul' => 'Lomba Draft',
+            'judul' => 'Draft Orang Lain',
         ]);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $response = $this->getJson('/api/v1/lomba');
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.judul', 'Lomba Terbit Satu')
+            ->assertJsonCount(2, 'data')
             ->assertJsonStructure(['success', 'message', 'data', 'links', 'meta']);
     }
 
     public function test_pencarian_dan_filter_kategori_lomba_berfungsi(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $akademik = Kategori::factory()->create(['nama' => 'Akademik']);
         $olahraga = Kategori::factory()->create(['nama' => 'Olahraga']);
 
@@ -173,7 +171,7 @@ class LombaTest extends TestCase
             'judul' => 'Turnamen Futsal Mahasiswa',
         ]);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $response = $this->getJson('/api/v1/lomba?q=Matematika&kategori_id=' . $akademik->id);
 
@@ -182,13 +180,13 @@ class LombaTest extends TestCase
             ->assertJsonPath('data.0.judul', 'Olimpiade Matematika Nasional');
     }
 
-    public function test_penyelenggara_mengubah_lomba_milik_penyelenggara_lain_mengembalikan_403(): void
+    public function test_pengguna_mengubah_lomba_milik_pengguna_lain_mengembalikan_403(): void
     {
-        $pemilik = User::factory()->penyelenggara()->create();
-        $penyelenggaraLain = User::factory()->penyelenggara()->create();
+        $pemilik = User::factory()->create();
+        $penggunaLain = User::factory()->create();
         $lomba = Lomba::factory()->create(['user_id' => $pemilik->id]);
 
-        Sanctum::actingAs($penyelenggaraLain);
+        Sanctum::actingAs($penggunaLain);
 
         $response = $this->putJson('/api/v1/lomba/' . $lomba->id, [
             'judul' => 'Judul Diubah Pihak Lain',
@@ -199,9 +197,9 @@ class LombaTest extends TestCase
             ->assertJsonPath('code', 'FORBIDDEN');
     }
 
-    public function test_penyelenggara_dapat_mengubah_dan_menghapus_lomba_miliknya(): void
+    public function test_pemilik_dapat_mengubah_dan_menghapus_lomba_miliknya(): void
     {
-        $pemilik = User::factory()->penyelenggara()->create();
+        $pemilik = User::factory()->create();
         $lomba = Lomba::factory()->create(['user_id' => $pemilik->id]);
 
         Sanctum::actingAs($pemilik);
@@ -222,18 +220,18 @@ class LombaTest extends TestCase
         $this->assertDatabaseMissing('lomba', ['id' => $lomba->id]);
     }
 
-    public function test_admin_dapat_mengkurasi_lomba_dan_non_admin_ditolak(): void
+    public function test_pemilik_dapat_mengkurasi_lomba_dan_bukan_pemilik_ditolak(): void
     {
-        $admin = User::factory()->admin()->create();
-        $penyelenggara = User::factory()->penyelenggara()->create();
-        $lomba = Lomba::factory()->menungguKurasi()->create(['user_id' => $penyelenggara->id]);
+        $pemilik = User::factory()->create();
+        $penggunaLain = User::factory()->create();
+        $lomba = Lomba::factory()->menungguKurasi()->create(['user_id' => $pemilik->id]);
 
-        Sanctum::actingAs($penyelenggara);
+        Sanctum::actingAs($penggunaLain);
         $this->patchJson('/api/v1/lomba/' . $lomba->id . '/kurasi', [
             'status' => Lomba::STATUS_TERBIT,
         ])->assertStatus(403)->assertJsonPath('code', 'FORBIDDEN');
 
-        Sanctum::actingAs($admin);
+        Sanctum::actingAs($pemilik);
         $this->patchJson('/api/v1/lomba/' . $lomba->id . '/kurasi', [
             'status' => Lomba::STATUS_TERBIT,
             'catatan' => 'Disetujui untuk tayang.',
@@ -245,11 +243,11 @@ class LombaTest extends TestCase
 
     public function test_daftar_kategori_dapat_diakses_pengguna_terautentikasi(): void
     {
-        $peserta = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         Kategori::factory()->create(['nama' => 'Akademik']);
         Kategori::factory()->create(['nama' => 'Non-Akademik']);
 
-        Sanctum::actingAs($peserta);
+        Sanctum::actingAs($user);
 
         $this->getJson('/api/v1/kategori')
             ->assertStatus(200)
@@ -257,14 +255,14 @@ class LombaTest extends TestCase
             ->assertJsonCount(2, 'data');
     }
 
-    public function test_penyelenggara_mengunggah_poster_dan_menghapus_lomba(): void
+    public function test_pengguna_mengunggah_poster_dan_menghapus_lomba(): void
     {
         Storage::fake('public');
 
-        $penyelenggara = User::factory()->penyelenggara()->create();
+        $user = User::factory()->create();
         $kategori = Kategori::factory()->create();
 
-        Sanctum::actingAs($penyelenggara);
+        Sanctum::actingAs($user);
 
         $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
 
@@ -291,7 +289,7 @@ class LombaTest extends TestCase
 
     public function test_update_lomba_dengan_tanggal_tutup_lebih_awal_mengembalikan_422(): void
     {
-        $pemilik = User::factory()->penyelenggara()->create();
+        $pemilik = User::factory()->create();
         $lomba = Lomba::factory()->create([
             'user_id' => $pemilik->id,
             'tanggal_buka' => now()->toDateString(),

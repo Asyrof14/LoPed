@@ -14,30 +14,22 @@ class PendaftaranPolicy
 
     public function view(User $user, Pendaftaran $pendaftaran): bool
     {
-        if ($user->isAdmin()) {
+        if ($pendaftaran->user_id === $user->id) {
             return true;
         }
 
-        if ($user->isPenyelenggara()) {
-            $pendaftaran->loadMissing('lomba');
+        $pendaftaran->loadMissing('lomba');
 
-            return $pendaftaran->lomba?->user_id === $user->id;
-        }
-
-        return $user->isPeserta() && $pendaftaran->user_id === $user->id;
+        return $pendaftaran->lomba?->user_id === $user->id;
     }
 
     public function create(User $user): bool
     {
-        return $user->isPeserta();
+        return true;
     }
 
     public function delete(User $user, Pendaftaran $pendaftaran): bool
     {
-        if ($user->isAdmin()) {
-            return true;
-        }
-
-        return $user->isPeserta() && $pendaftaran->user_id === $user->id;
+        return $pendaftaran->user_id === $user->id;
     }
 }

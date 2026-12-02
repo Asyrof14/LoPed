@@ -33,14 +33,18 @@ class PendaftaranController extends Controller
                     'pendaftaran as pendaftar_aktif_count' => fn ($p) => $p->where('status', Pendaftaran::STATUS_TERDAFTAR),
                 ]),
             ])
-            ->when($request->filled('lomba_id'), fn ($q) => $q->where('lomba_id', $request->integer('lomba_id')))
+            ->when(
+                $request->filled('lomba_id'),
+                function ($q) use ($request, $user) {
+                    $q->where('lomba_id', $request->integer('lomba_id'))
+                        ->where(function ($sub) use ($user) {
+                            $sub->where('user_id', $user->id)
+                                ->orWhereHas('lomba', fn ($l) => $l->where('user_id', $user->id));
+                        });
+                },
+                fn ($q) => $q->where('user_id', $user->id)
+            )
             ->latest();
-
-        if ($user->isPeserta()) {
-            $query->where('user_id', $user->id);
-        } elseif ($user->isPenyelenggara()) {
-            $query->whereHas('lomba', fn ($q) => $q->where('user_id', $user->id));
-        }
 
         return ApiResponse::success(
             PendaftaranResource::collection($query->get()),

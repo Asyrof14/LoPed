@@ -12,8 +12,8 @@ class AuthTest extends TestCase
 
     public function test_login_dengan_kredensial_benar_mengembalikan_token(): void
     {
-        $user = User::factory()->peserta()->create([
-            'email' => 'peserta1@lomba.test',
+        $user = User::factory()->create([
+            'email' => 'user1@lomba.test',
             'password' => 'password123',
         ]);
 
@@ -27,18 +27,18 @@ class AuthTest extends TestCase
             ->assertJsonPath('data.token_type', 'Bearer')
             ->assertJsonPath('data.user.id', $user->id)
             ->assertJsonPath('data.user.email', $user->email)
-            ->assertJsonPath('data.user.role', User::ROLE_PESERTA)
             ->assertJsonStructure([
                 'success',
                 'message',
                 'data' => [
                     'token',
                     'token_type',
-                    'user' => ['id', 'nama', 'email', 'role'],
+                    'user' => ['id', 'nama', 'email'],
                 ],
             ]);
 
         $this->assertArrayNotHasKey('password', $response->json('data.user'));
+        $this->assertArrayNotHasKey('role', $response->json('data.user'));
     }
 
     public function test_login_dengan_input_tidak_valid_mengembalikan_422(): void
@@ -62,7 +62,7 @@ class AuthTest extends TestCase
     public function test_login_dengan_kata_sandi_salah_mengembalikan_401(): void
     {
         $user = User::factory()->create([
-            'email' => 'peserta1@lomba.test',
+            'email' => 'user1@lomba.test',
             'password' => 'password123',
         ]);
 
@@ -76,10 +76,10 @@ class AuthTest extends TestCase
             ->assertJsonPath('code', 'UNAUTHENTICATED');
     }
 
-    public function test_register_pengguna_baru_berhasil_sebagai_peserta(): void
+    public function test_register_pengguna_baru_berhasil(): void
     {
         $response = $this->postJson('/api/v1/auth/register', [
-            'nama' => 'Peserta Baru',
+            'nama' => 'Pengguna Baru',
             'email' => 'baru@lomba.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -87,18 +87,17 @@ class AuthTest extends TestCase
 
         $response->assertStatus(201)
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.user.role', User::ROLE_PESERTA)
+            ->assertJsonPath('data.user.email', 'baru@lomba.test')
             ->assertJsonStructure(['success', 'message', 'data' => ['token', 'user']]);
 
         $this->assertDatabaseHas('users', [
             'email' => 'baru@lomba.test',
-            'role' => User::ROLE_PESERTA,
         ]);
     }
 
     public function test_logout_menghapus_token(): void
     {
-        $user = User::factory()->peserta()->create();
+        $user = User::factory()->create();
         $token = $user->createToken('auth_token')->plainTextToken;
 
         $this->assertDatabaseCount('personal_access_tokens', 1);

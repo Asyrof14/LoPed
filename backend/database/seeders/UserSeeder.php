@@ -14,34 +14,16 @@ class UserSeeder extends Seeder
 
         $users = [
             [
-                'nama' => 'Admin Kurator',
-                'email' => 'admin@lomba.test',
-                'role' => User::ROLE_ADMIN,
+                'nama' => 'Pengguna Satu',
+                'email' => 'user1@lomba.test',
             ],
             [
-                'nama' => 'Penyelenggara Satu',
-                'email' => 'penyelenggara1@lomba.test',
-                'role' => User::ROLE_PENYELENGGARA,
+                'nama' => 'Pengguna Dua',
+                'email' => 'user2@lomba.test',
             ],
             [
-                'nama' => 'Penyelenggara Dua',
-                'email' => 'penyelenggara2@lomba.test',
-                'role' => User::ROLE_PENYELENGGARA,
-            ],
-            [
-                'nama' => 'Peserta Satu',
-                'email' => 'peserta1@lomba.test',
-                'role' => User::ROLE_PESERTA,
-            ],
-            [
-                'nama' => 'Peserta Dua',
-                'email' => 'peserta2@lomba.test',
-                'role' => User::ROLE_PESERTA,
-            ],
-            [
-                'nama' => 'Peserta Tiga',
-                'email' => 'peserta3@lomba.test',
-                'role' => User::ROLE_PESERTA,
+                'nama' => 'Pengguna Tiga',
+                'email' => 'user3@lomba.test',
             ],
         ];
 
@@ -51,7 +33,6 @@ class UserSeeder extends Seeder
                 [
                     'nama' => $data['nama'],
                     'password' => $password,
-                    'role' => $data['role'],
                 ]
             );
         }

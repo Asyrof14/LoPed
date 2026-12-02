@@ -1,6 +1,6 @@
 # LoPed — Sistem Kumpulan, Pencarian, dan Kurasi Lomba
 
-Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** (PHP 8.2+), **Laravel Sanctum**, dan **PostgreSQL**. Sistem ini mendukung pengelolaan lomba oleh penyelenggara, kurasi lomba oleh admin, serta pencarian dan pendaftaran lomba oleh peserta.
+Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** (PHP 8.2+), **Laravel Sanctum**, dan **PostgreSQL**. Seluruh pengguna menggunakan satu akun terpadu yang dapat membuat/mengelola lomba miliknya sendiri sekaligus mencari dan mendaftar ke lomba yang terbit, dengan otorisasi berbasis kepemilikan objek (`Policy`).
 
 ## Prasyarat
 
@@ -11,7 +11,7 @@ Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** 
 ## Struktur Repositori
 
 - `backend/` — Proyek Laravel Backend v1 (REST API `/api/v1`)
-- `Dokumen/` — Dokumen spesifikasi kebutuhan backend & database
+- `Dokumen/` — Dokumen spesifikasi kebutuhan dan koleksi Postman (`LoPed_Backend_v1.postman_collection.json`)
 - `frontend/` — Ruang untuk aplikasi frontend web (tugas terpisah)
 - `mobile/` — Ruang untuk aplikasi klien Flutter (tugas terpisah)
 - `.github/workflows/ci.yml` — Alur GitHub Actions CI dengan layanan PostgreSQL
@@ -69,32 +69,29 @@ Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** 
 
 Seluruh akun uji menggunakan kata sandi yang sama: `password123`.
 
-| Peran | Email | Keterangan |
+| Nama | Email | Keterangan |
 | :--- | :--- | :--- |
-| `admin` | `admin@lomba.test` | Mengkurasi lomba dan mengelola seluruh data |
-| `penyelenggara` | `penyelenggara1@lomba.test` | Membuat dan mengelola lomba miliknya |
-| `penyelenggara` | `penyelenggara2@lomba.test` | Membuat dan mengelola lomba miliknya |
-| `peserta` | `peserta1@lomba.test` | Melihat lomba terbit, mendaftar, dan membatalkan |
-| `peserta` | `peserta2@lomba.test` | Akun peserta uji kedua |
-| `peserta` | `peserta3@lomba.test` | Akun peserta uji ketiga |
+| `Pengguna Satu` | `user1@lomba.test` | Akun uji utama (memiliki beberapa lomba & pendaftaran contoh) |
+| `Pengguna Dua` | `user2@lomba.test` | Akun uji kedua |
+| `Pengguna Tiga` | `user3@lomba.test` | Akun uji ketiga |
 
 ## Daftar Endpoint (`/api/v1`)
 
 | Metode | Path | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/auth/login` | Publik | Login dan menghasilkan token Bearer Sanctum |
-| `POST` | `/api/v1/auth/register` | Publik | Registrasi akun baru dengan peran `peserta` |
+| `POST` | `/api/v1/auth/register` | Publik | Registrasi akun baru |
 | `POST` | `/api/v1/auth/logout` | Terautentikasi | Menghapus token aktif saat ini |
 | `GET` | `/api/v1/kategori` | Terautentikasi | Daftar kategori lomba |
 | `GET` | `/api/v1/lomba` | Terautentikasi | Daftar lomba berpaginasi (`q`, `kategori_id`, `page`) |
-| `GET` | `/api/v1/lomba/{id}` | Terautentikasi | Detail lomba (mengikuti aturan visibilitas peran) |
-| `POST` | `/api/v1/lomba` | `penyelenggara`, `admin` | Membuat lomba baru (opsional unggah poster `gambar`) |
-| `PUT` | `/api/v1/lomba/{id}` | Pemilik, `admin` | Memperbarui data lomba |
-| `DELETE` | `/api/v1/lomba/{id}` | Pemilik, `admin` | Menghapus lomba |
-| `PATCH` | `/api/v1/lomba/{id}/kurasi` | `admin` | Mengkurasi lomba (`terbit` atau `ditolak`) |
-| `POST` | `/api/v1/lomba/{id}/pendaftaran` | `peserta` | Mendaftar lomba (transaksi + `lockForUpdate`) |
-| `GET` | `/api/v1/pendaftaran` | Terautentikasi | Daftar pendaftaran sesuai peran (`peserta`/`penyelenggara`/`admin`) |
-| `DELETE` | `/api/v1/pendaftaran/{id}` | Pemilik, `admin` | Membatalkan pendaftaran (`status` -> `dibatalkan`) |
+| `GET` | `/api/v1/lomba/{id}` | Terautentikasi | Detail lomba (`terbit` atau milik sendiri) |
+| `POST` | `/api/v1/lomba` | Terautentikasi | Membuat lomba baru (opsional unggah poster `gambar`) |
+| `PUT` | `/api/v1/lomba/{id}` | Pemilik lomba | Memperbarui data lomba |
+| `DELETE` | `/api/v1/lomba/{id}` | Pemilik lomba | Menghapus lomba |
+| `PATCH` | `/api/v1/lomba/{id}/kurasi` | Pemilik lomba | Mengubah status kurasi lomba (`terbit` atau `ditolak`) |
+| `POST` | `/api/v1/lomba/{id}/pendaftaran` | Terautentikasi | Mendaftar lomba (transaksi + `lockForUpdate`) |
+| `GET` | `/api/v1/pendaftaran` | Terautentikasi | Daftar pendaftaran milik sendiri (atau pendaftar lomba milik sendiri via `?lomba_id=`) |
+| `DELETE` | `/api/v1/pendaftaran/{id}` | Pemilik pendaftaran | Membatalkan pendaftaran (`status` -> `dibatalkan`) |
 
 ## Format Respons & Kode Galat Seragam
 
@@ -122,6 +119,6 @@ Seluruh akun uji menggunakan kata sandi yang sama: `password123`.
 | Anggota | Fitur / Modul | Branch |
 | :--- | :--- | :--- |
 | Anggota 1 | Skema database, migrasi, model, factory, dan seeder | `feature/database` |
-| Anggota 2 | Autentikasi Sanctum & otorisasi RBAC (Policy) | `feature/auth-rbac` |
+| Anggota 2 | Autentikasi Sanctum & otorisasi kepemilikan objek (Policy) | `feature/auth-rbac` |
 | Anggota 3 | CRUD & kurasi lomba, Form Request, API Resource | `feature/lomba-crud` |
 | Anggota 4 | Pendaftaran lomba (`PendaftaranService`), error handler, test & CI | `feature/pendaftaran-ci` |
