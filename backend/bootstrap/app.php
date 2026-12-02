@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -79,6 +80,18 @@ return Application::configure(basePath: dirname(__DIR__))
                     'NOT_FOUND',
                     'Data atau endpoint tidak ditemukan.',
                     404
+                );
+            }
+
+            return null;
+        });
+
+        $exceptions->render(function (TooManyRequestsHttpException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return ApiResponse::error(
+                    'TOO_MANY_REQUESTS',
+                    'Terlalu banyak permintaan. Silakan coba beberapa saat lagi.',
+                    429
                 );
             }
 
