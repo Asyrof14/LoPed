@@ -18,6 +18,13 @@ class PendaftaranService
         return DB::transaction(function () use ($user, $lomba, $catatan): Pendaftaran {
             $lockedLomba = Lomba::whereKey($lomba->id)->lockForUpdate()->firstOrFail();
 
+            if ($lockedLomba->status === Lomba::STATUS_DITUTUP) {
+                throw new BusinessException(
+                    'PENDAFTARAN_DITUTUP',
+                    'Pendaftaran lomba sudah ditutup.'
+                );
+            }
+
             if ($lockedLomba->status !== Lomba::STATUS_TERBIT) {
                 throw new BusinessException(
                     'LOMBA_TIDAK_TERSEDIA',

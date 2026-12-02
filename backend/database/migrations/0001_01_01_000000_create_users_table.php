@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nama', 100);
             $table->string('email', 150)->unique();
             $table->string('password', 255);
+            $table->string('role', 20)->default('user');
             $table->timestamps();
         });
 

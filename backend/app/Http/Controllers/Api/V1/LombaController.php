@@ -62,7 +62,7 @@ class LombaController extends Controller
             $gambarPath = $request->file('gambar')->store('posters', 'public');
         }
 
-        $requestedStatus = $data['status'] ?? Lomba::STATUS_TERBIT;
+        $requestedStatus = $data['status'] ?? Lomba::STATUS_DRAFT;
 
         $lomba = Lomba::create([
             'user_id' => $user->id,
@@ -121,12 +121,11 @@ class LombaController extends Controller
 
         $lomba->update([
             'status' => $data['status'],
-            'catatan_kurasi' => $data['catatan'] ?? null,
         ]);
 
         return ApiResponse::success(
             new LombaResource($this->loadDetail($lomba->fresh())),
-            'Kurasi lomba berhasil disimpan'
+            'Status lomba berhasil diperbarui'
         );
     }
 

@@ -30,7 +30,6 @@ class LombaFactory extends Factory
             'tanggal_tutup' => now()->addDays(14)->toDateString(),
             'kuota' => 50,
             'status' => Lomba::STATUS_TERBIT,
-            'catatan_kurasi' => null,
         ];
     }
 
@@ -41,13 +40,6 @@ class LombaFactory extends Factory
         ]);
     }
 
-    public function menungguKurasi(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'status' => Lomba::STATUS_MENUNGGU_KURASI,
-        ]);
-    }
-
     public function terbit(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -55,10 +47,10 @@ class LombaFactory extends Factory
         ]);
     }
 
-    public function ditolak(): static
+    public function statusDitutup(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => Lomba::STATUS_DITOLAK,
+            'status' => Lomba::STATUS_DITUTUP,
         ]);
     }
 

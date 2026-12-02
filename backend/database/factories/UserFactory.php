@@ -27,6 +27,7 @@ class UserFactory extends Factory
             'nama' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'password' => static::$password ??= Hash::make('password123'),
+            'role' => User::ROLE_USER,
         ];
     }
 }

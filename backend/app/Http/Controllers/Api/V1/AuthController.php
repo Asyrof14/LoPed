@@ -45,6 +45,7 @@ class AuthController extends Controller
             'nama' => $data['nama'],
             'email' => $data['email'],
             'password' => $data['password'],
+            'role' => User::ROLE_USER,
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;

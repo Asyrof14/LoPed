@@ -22,8 +22,7 @@ return new class extends Migration
             $table->date('tanggal_buka');
             $table->date('tanggal_tutup');
             $table->integer('kuota')->nullable();
-            $table->string('status', 20)->default('menunggu_kurasi');
-            $table->text('catatan_kurasi')->nullable();
+            $table->string('status', 20)->default('draft');
             $table->timestamps();
 
             $table->index(['status', 'tanggal_tutup']);

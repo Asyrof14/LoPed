@@ -19,15 +19,13 @@ class Lomba extends Model
     protected $table = 'lomba';
 
     public const STATUS_DRAFT = 'draft';
-    public const STATUS_MENUNGGU_KURASI = 'menunggu_kurasi';
     public const STATUS_TERBIT = 'terbit';
-    public const STATUS_DITOLAK = 'ditolak';
+    public const STATUS_DITUTUP = 'ditutup';
 
     public const STATUSES = [
         self::STATUS_DRAFT,
-        self::STATUS_MENUNGGU_KURASI,
         self::STATUS_TERBIT,
-        self::STATUS_DITOLAK,
+        self::STATUS_DITUTUP,
     ];
 
     /**
@@ -44,7 +42,6 @@ class Lomba extends Model
         'tanggal_tutup',
         'kuota',
         'status',
-        'catatan_kurasi',
     ];
 
     /**

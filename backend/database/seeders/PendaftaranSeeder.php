@@ -11,31 +11,37 @@ class PendaftaranSeeder extends Seeder
 {
     public function run(): void
     {
-        $user1 = User::where('email', 'user1@lomba.test')->firstOrFail();
         $user2 = User::where('email', 'user2@lomba.test')->firstOrFail();
+        $user3 = User::where('email', 'user3@lomba.test')->firstOrFail();
+        $user4 = User::where('email', 'user4@lomba.test')->firstOrFail();
 
-        $hackathon = Lomba::where('judul', 'Hackathon Inovasi Kampus Nasional')->firstOrFail();
-        $kti = Lomba::where('judul', 'Olimpiade Karya Tulis Ilmiah Mahasiswa')->firstOrFail();
-        $debat = Lomba::where('judul', 'Lomba Debat Bahasa Indonesia Terbuka')->firstOrFail();
+        $kti = Lomba::where('judul', 'Lomba Karya Tulis Ilmiah')->firstOrFail();
+        $pemrograman = Lomba::where('judul', 'Kompetisi Pemrograman')->firstOrFail();
 
         $entries = [
             [
-                'user_id' => $user1->id,
-                'lomba_id' => $hackathon->id,
+                'user_id' => $user3->id,
+                'lomba_id' => $kti->id,
                 'status' => Pendaftaran::STATUS_TERDAFTAR,
-                'catatan' => 'Tim siap mengikuti hackathon kategori aplikasi seluler.',
+                'catatan' => 'Individu',
+            ],
+            [
+                'user_id' => $user4->id,
+                'lomba_id' => $kti->id,
+                'status' => Pendaftaran::STATUS_TERDAFTAR,
+                'catatan' => null,
             ],
             [
                 'user_id' => $user2->id,
-                'lomba_id' => $kti->id,
+                'lomba_id' => $pemrograman->id,
                 'status' => Pendaftaran::STATUS_TERDAFTAR,
-                'catatan' => 'Abstrak sudah disiapkan.',
+                'catatan' => 'Tim A',
             ],
             [
-                'user_id' => $user1->id,
-                'lomba_id' => $debat->id,
-                'status' => Pendaftaran::STATUS_DIBATALKAN,
-                'catatan' => 'Jadwal bentrok dengan kegiatan akademik.',
+                'user_id' => $user3->id,
+                'lomba_id' => $pemrograman->id,
+                'status' => Pendaftaran::STATUS_TERDAFTAR,
+                'catatan' => 'Tim B',
             ],
         ];
 

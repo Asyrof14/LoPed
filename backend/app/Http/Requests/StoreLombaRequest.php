@@ -27,7 +27,7 @@ class StoreLombaRequest extends FormRequest
             'tanggal_tutup' => ['required', 'date', 'after_or_equal:tanggal_buka'],
             'kuota' => ['nullable', 'integer', 'min:1'],
             'gambar' => ['nullable', 'image', 'max:2048'],
-            'status' => ['nullable', 'string', Rule::in([Lomba::STATUS_DRAFT, Lomba::STATUS_MENUNGGU_KURASI, Lomba::STATUS_TERBIT])],
+            'status' => ['nullable', 'string', Rule::in(Lomba::STATUSES)],
         ];
     }
 

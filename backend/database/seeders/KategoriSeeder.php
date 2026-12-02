@@ -12,9 +12,6 @@ class KategoriSeeder extends Seeder
         $categories = [
             'Akademik',
             'Non-Akademik',
-            'Teknologi & Informatika',
-            'Seni & Desain',
-            'Olahraga',
         ];
 
         foreach ($categories as $nama) {

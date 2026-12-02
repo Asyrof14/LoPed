@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "LoPed Backend v1",
-    "description": "Koleksi endpoint REST API Backend v1 untuk LoPed (satu jenis akun terpadu tanpa pembagian role admin/penyelenggara/peserta).",
+    "description": "Koleksi endpoint REST API Backend v1 untuk LoPed (diselaraskan dengan LoPed_skema_postgres.sql: role tunggal 'user', status lomba draft/terbit/ditutup).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -85,7 +85,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Pengguna Baru\",\n  \"email\": \"penggunabaru@lomba.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}"
+              "raw": "{\n  \"nama\": \"User Baru\",\n  \"email\": \"userbaru@lomba.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}"
             },
             "url": "{{base_url}}/auth/register"
           }
@@ -128,12 +128,12 @@
               { "key": "Accept", "value": "application/json" }
             ],
             "url": {
-              "raw": "{{base_url}}/lomba?q=Hackathon&page=1",
+              "raw": "{{base_url}}/lomba?q=Karya&page=1",
               "host": ["{{base_url}}"],
               "path": ["lomba"],
               "query": [
-                { "key": "q", "value": "Hackathon" },
-                { "key": "kategori_id", "value": "3", "disabled": true },
+                { "key": "q", "value": "Karya" },
+                { "key": "kategori_id", "value": "1", "disabled": true },
                 { "key": "page", "value": "1" }
               ]
             }
@@ -159,7 +159,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"judul\": \"Kompetisi UI/UX Nusantara\",\n  \"deskripsi\": \"Lomba perancangan antarmuka aplikasi mobile berdampak sosial.\",\n  \"kategori_id\": 3,\n  \"penyelenggara\": \"Himpunan Mahasiswa Desain\",\n  \"tanggal_buka\": \"2026-12-01\",\n  \"tanggal_tutup\": \"2026-12-30\",\n  \"kuota\": 50\n}"
+              "raw": "{\n  \"judul\": \"Kompetisi UI/UX Nusantara\",\n  \"deskripsi\": \"Lomba perancangan antarmuka aplikasi mobile berdampak sosial.\",\n  \"kategori_id\": 1,\n  \"penyelenggara\": \"Himpunan Mahasiswa A\",\n  \"tanggal_buka\": \"2026-12-01\",\n  \"tanggal_tutup\": \"2026-12-30\",\n  \"kuota\": 50,\n  \"status\": \"terbit\"\n}"
             },
             "url": "{{base_url}}/lomba"
           }
@@ -174,13 +174,13 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"judul\": \"Hackathon Inovasi Kampus Nasional (Revisi)\",\n  \"kuota\": 35\n}"
+              "raw": "{\n  \"judul\": \"Lomba Karya Tulis Ilmiah (Revisi)\",\n  \"kuota\": 60\n}"
             },
             "url": "{{base_url}}/lomba/1"
           }
         },
         {
-          "name": "Kurasi Lomba (Pemilik)",
+          "name": "Ubah Status / Kurasi Lomba (Pemilik)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -189,7 +189,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"terbit\",\n  \"catatan\": \"Lomba memenuhi syarat dan siap tayang.\"\n}"
+              "raw": "{\n  \"status\": \"terbit\"\n}"
             },
             "url": "{{base_url}}/lomba/5/kurasi"
           }
@@ -210,7 +210,7 @@
       "name": "4. Pendaftaran",
       "item": [
         {
-          "name": "Daftar ke Lomba",
+          "name": "Daftar ke Lomba (user1 ke Lomba 1)",
           "request": {
             "method": "POST",
             "header": [
@@ -221,7 +221,7 @@
               "mode": "raw",
               "raw": "{\n  \"catatan\": \"Siap mengikuti lomba sesuai ketentuan.\"\n}"
             },
-            "url": "{{base_url}}/lomba/2/pendaftaran"
+            "url": "{{base_url}}/lomba/1/pendaftaran"
           }
         },
         {
@@ -241,7 +241,7 @@
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
-            "url": "{{base_url}}/pendaftaran/1"
+            "url": "{{base_url}}/pendaftaran/5"
           }
         }
       ]
@@ -301,23 +301,33 @@
           }
         },
         {
-          "name": "409 Pendaftaran Ganda (user1 ke Lomba 1)",
+          "name": "409 Kuota Penuh (Lomba 2)",
           "request": {
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
-            "url": "{{base_url}}/lomba/1/pendaftaran"
+            "url": "{{base_url}}/lomba/2/pendaftaran"
           }
         },
         {
-          "name": "409 Pendaftaran Ditutup (Lomba 3)",
+          "name": "409 Pendaftaran Ditutup (Lomba 4 - Lewat Tanggal)",
           "request": {
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
-            "url": "{{base_url}}/lomba/3/pendaftaran"
+            "url": "{{base_url}}/lomba/4/pendaftaran"
+          }
+        },
+        {
+          "name": "409 Pendaftaran Ditutup (Lomba 6 - Status Ditutup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/lomba/6/pendaftaran"
           }
         }
       ]

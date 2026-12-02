@@ -95,7 +95,7 @@ class PendaftaranTest extends TestCase
     public function test_pengguna_mendaftar_ke_lomba_belum_terbit_mengembalikan_409(): void
     {
         $user = User::factory()->create();
-        $lomba = Lomba::factory()->menungguKurasi()->create();
+        $lomba = Lomba::factory()->draft()->create();
 
         Sanctum::actingAs($user);
 
@@ -104,6 +104,20 @@ class PendaftaranTest extends TestCase
         $response->assertStatus(409)
             ->assertJsonPath('success', false)
             ->assertJsonPath('code', 'LOMBA_TIDAK_TERSEDIA');
+    }
+
+    public function test_pengguna_mendaftar_ke_lomba_berstatus_ditutup_mengembalikan_409(): void
+    {
+        $user = User::factory()->create();
+        $lomba = Lomba::factory()->statusDitutup()->create();
+
+        Sanctum::actingAs($user);
+
+        $response = $this->postJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran');
+
+        $response->assertStatus(409)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('code', 'PENDAFTARAN_DITUTUP');
     }
 
     public function test_pengguna_melihat_dan_membatalkan_pendaftaran_milik_sendiri(): void

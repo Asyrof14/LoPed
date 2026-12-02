@@ -1,6 +1,6 @@
 # LoPed — Sistem Kumpulan, Pencarian, dan Kurasi Lomba
 
-Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** (PHP 8.2+), **Laravel Sanctum**, dan **PostgreSQL**. Seluruh pengguna menggunakan satu akun terpadu yang dapat membuat/mengelola lomba miliknya sendiri sekaligus mencari dan mendaftar ke lomba yang terbit, dengan otorisasi berbasis kepemilikan objek (`Policy`).
+Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** (PHP 8.2+), **Laravel Sanctum**, dan **PostgreSQL**. Skema database diselaraskan dengan [LoPed_skema_postgres.sql](Dokumen/LoPed_skema_postgres.sql) menggunakan satu peran akun (`role = 'user'`) dengan otorisasi berbasis kepemilikan objek (`Policy`).
 
 ## Prasyarat
 
@@ -11,7 +11,7 @@ Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** 
 ## Struktur Repositori
 
 - `backend/` — Proyek Laravel Backend v1 (REST API `/api/v1`)
-- `Dokumen/` — Dokumen spesifikasi kebutuhan dan koleksi Postman (`LoPed_Backend_v1.postman_collection.json`)
+- `Dokumen/` — Dokumen kebutuhan, skema SQL PostgreSQL (`LoPed_skema_postgres.sql`), dan koleksi Postman (`LoPed_Backend_v1.postman_collection.json`)
 - `frontend/` — Ruang untuk aplikasi frontend web (tugas terpisah)
 - `mobile/` — Ruang untuk aplikasi klien Flutter (tugas terpisah)
 - `.github/workflows/ci.yml` — Alur GitHub Actions CI dengan layanan PostgreSQL
@@ -67,28 +67,29 @@ Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** 
 
 ## Akun Uji dari Seeder
 
-Seluruh akun uji menggunakan kata sandi yang sama: `password123`.
+Seluruh akun uji memiliki `role = 'user'` dan kata sandi yang sama: `password123`.
 
 | Nama | Email | Keterangan |
 | :--- | :--- | :--- |
-| `Pengguna Satu` | `user1@lomba.test` | Akun uji utama (memiliki beberapa lomba & pendaftaran contoh) |
-| `Pengguna Dua` | `user2@lomba.test` | Akun uji kedua |
-| `Pengguna Tiga` | `user3@lomba.test` | Akun uji ketiga |
+| `User 1` | `user1@lomba.test` | Pemilik lomba 1, 2, dan 5 |
+| `User 2` | `user2@lomba.test` | Pemilik lomba 3, 4, dan 6 |
+| `User 3` | `user3@lomba.test` | Terdaftar di lomba 1 & 2 |
+| `User 4` | `user4@lomba.test` | Terdaftar di lomba 1 |
 
 ## Daftar Endpoint (`/api/v1`)
 
 | Metode | Path | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/auth/login` | Publik | Login dan menghasilkan token Bearer Sanctum |
-| `POST` | `/api/v1/auth/register` | Publik | Registrasi akun baru |
+| `POST` | `/api/v1/auth/register` | Publik | Registrasi akun baru (`role = 'user'`) |
 | `POST` | `/api/v1/auth/logout` | Terautentikasi | Menghapus token aktif saat ini |
-| `GET` | `/api/v1/kategori` | Terautentikasi | Daftar kategori lomba |
+| `GET` | `/api/v1/kategori` | Terautentikasi | Daftar kategori lomba (`Akademik`, `Non-Akademik`) |
 | `GET` | `/api/v1/lomba` | Terautentikasi | Daftar lomba berpaginasi (`q`, `kategori_id`, `page`) |
 | `GET` | `/api/v1/lomba/{id}` | Terautentikasi | Detail lomba (`terbit` atau milik sendiri) |
-| `POST` | `/api/v1/lomba` | Terautentikasi | Membuat lomba baru (opsional unggah poster `gambar`) |
+| `POST` | `/api/v1/lomba` | Terautentikasi | Membuat lomba baru (default status `draft`, opsional unggah `gambar`) |
 | `PUT` | `/api/v1/lomba/{id}` | Pemilik lomba | Memperbarui data lomba |
 | `DELETE` | `/api/v1/lomba/{id}` | Pemilik lomba | Menghapus lomba |
-| `PATCH` | `/api/v1/lomba/{id}/kurasi` | Pemilik lomba | Mengubah status kurasi lomba (`terbit` atau `ditolak`) |
+| `PATCH` | `/api/v1/lomba/{id}/kurasi` | Pemilik lomba | Mengubah status lomba (`draft`, `terbit`, atau `ditutup`) |
 | `POST` | `/api/v1/lomba/{id}/pendaftaran` | Terautentikasi | Mendaftar lomba (transaksi + `lockForUpdate`) |
 | `GET` | `/api/v1/pendaftaran` | Terautentikasi | Daftar pendaftaran milik sendiri (atau pendaftar lomba milik sendiri via `?lomba_id=`) |
 | `DELETE` | `/api/v1/pendaftaran/{id}` | Pemilik pendaftaran | Membatalkan pendaftaran (`status` -> `dibatalkan`) |
@@ -118,7 +119,7 @@ Seluruh akun uji menggunakan kata sandi yang sama: `password123`.
 
 | Anggota | Fitur / Modul | Branch |
 | :--- | :--- | :--- |
-| Anggota 1 | Skema database, migrasi, model, factory, dan seeder | `feature/database` |
+| Anggota 1 | Skema database PostgreSQL, migrasi, model, factory, dan seeder | `feature/database` |
 | Anggota 2 | Autentikasi Sanctum & otorisasi kepemilikan objek (Policy) | `feature/auth-rbac` |
-| Anggota 3 | CRUD & kurasi lomba, Form Request, API Resource | `feature/lomba-crud` |
+| Anggota 3 | CRUD & status lomba, Form Request, API Resource | `feature/lomba-crud` |
 | Anggota 4 | Pendaftaran lomba (`PendaftaranService`), error handler, test & CI | `feature/pendaftaran-ci` |

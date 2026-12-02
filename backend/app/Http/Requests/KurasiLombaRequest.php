@@ -19,8 +19,7 @@ class KurasiLombaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['required', 'string', Rule::in([Lomba::STATUS_TERBIT, Lomba::STATUS_DITOLAK])],
-            'catatan' => ['nullable', 'string', 'max:1000'],
+            'status' => ['required', 'string', Rule::in(Lomba::STATUSES)],
         ];
     }
 
@@ -30,9 +29,8 @@ class KurasiLombaRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status.required' => 'Status kurasi wajib diisi.',
-            'status.in' => 'Status kurasi harus bernilai terbit atau ditolak.',
-            'catatan.max' => 'Catatan maksimal 1000 karakter.',
+            'status.required' => 'Status lomba wajib diisi.',
+            'status.in' => 'Status lomba harus bernilai draft, terbit, atau ditutup.',
         ];
     }
 }

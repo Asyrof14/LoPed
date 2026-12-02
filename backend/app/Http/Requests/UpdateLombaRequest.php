@@ -29,7 +29,7 @@ class UpdateLombaRequest extends FormRequest
             'tanggal_tutup' => ['sometimes', 'required', 'date'],
             'kuota' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'gambar' => ['sometimes', 'nullable', 'image', 'max:2048'],
-            'status' => ['sometimes', 'string', Rule::in([Lomba::STATUS_DRAFT, Lomba::STATUS_MENUNGGU_KURASI, Lomba::STATUS_TERBIT, Lomba::STATUS_DITOLAK])],
+            'status' => ['sometimes', 'string', Rule::in(Lomba::STATUSES)],
         ];
     }
 

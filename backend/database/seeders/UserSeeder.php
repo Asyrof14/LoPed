@@ -13,18 +13,10 @@ class UserSeeder extends Seeder
         $password = Hash::make('password123');
 
         $users = [
-            [
-                'nama' => 'Pengguna Satu',
-                'email' => 'user1@lomba.test',
-            ],
-            [
-                'nama' => 'Pengguna Dua',
-                'email' => 'user2@lomba.test',
-            ],
-            [
-                'nama' => 'Pengguna Tiga',
-                'email' => 'user3@lomba.test',
-            ],
+            ['nama' => 'User 1', 'email' => 'user1@lomba.test'],
+            ['nama' => 'User 2', 'email' => 'user2@lomba.test'],
+            ['nama' => 'User 3', 'email' => 'user3@lomba.test'],
+            ['nama' => 'User 4', 'email' => 'user4@lomba.test'],
         ];
 
         foreach ($users as $data) {
@@ -33,6 +25,7 @@ class UserSeeder extends Seeder
                 [
                     'nama' => $data['nama'],
                     'password' => $password,
+                    'role' => User::ROLE_USER,
                 ]
             );
         }

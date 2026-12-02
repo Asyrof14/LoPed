@@ -59,7 +59,7 @@ class LombaTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.judul', 'Hackathon Kampus 2026')
-            ->assertJsonPath('data.status', Lomba::STATUS_TERBIT)
+            ->assertJsonPath('data.status', Lomba::STATUS_DRAFT)
             ->assertJsonPath('data.sisa_kuota', 40)
             ->assertJsonPath('data.kategori.nama', 'Akademik')
             ->assertJsonPath('data.pemosting.id', $user->id);
@@ -67,7 +67,7 @@ class LombaTest extends TestCase
         $this->assertDatabaseHas('lomba', [
             'judul' => 'Hackathon Kampus 2026',
             'user_id' => $user->id,
-            'status' => Lomba::STATUS_TERBIT,
+            'status' => Lomba::STATUS_DRAFT,
         ]);
     }
 
@@ -224,7 +224,7 @@ class LombaTest extends TestCase
     {
         $pemilik = User::factory()->create();
         $penggunaLain = User::factory()->create();
-        $lomba = Lomba::factory()->menungguKurasi()->create(['user_id' => $pemilik->id]);
+        $lomba = Lomba::factory()->draft()->create(['user_id' => $pemilik->id]);
 
         Sanctum::actingAs($penggunaLain);
         $this->patchJson('/api/v1/lomba/' . $lomba->id . '/kurasi', [
@@ -234,11 +234,14 @@ class LombaTest extends TestCase
         Sanctum::actingAs($pemilik);
         $this->patchJson('/api/v1/lomba/' . $lomba->id . '/kurasi', [
             'status' => Lomba::STATUS_TERBIT,
-            'catatan' => 'Disetujui untuk tayang.',
         ])->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.status', Lomba::STATUS_TERBIT)
-            ->assertJsonPath('data.catatan_kurasi', 'Disetujui untuk tayang.');
+            ->assertJsonPath('data.status', Lomba::STATUS_TERBIT);
+
+        $this->patchJson('/api/v1/lomba/' . $lomba->id . '/kurasi', [
+            'status' => Lomba::STATUS_DITUTUP,
+        ])->assertStatus(200)
+            ->assertJsonPath('data.status', Lomba::STATUS_DITUTUP);
     }
 
     public function test_daftar_kategori_dapat_diakses_pengguna_terautentikasi(): void

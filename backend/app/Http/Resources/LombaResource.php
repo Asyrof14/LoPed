@@ -27,7 +27,6 @@ class LombaResource extends JsonResource
             'kuota' => $this->kuota,
             'sisa_kuota' => $this->sisaKuota(),
             'status' => $this->status,
-            'catatan_kurasi' => $this->catatan_kurasi,
             'kategori' => new KategoriResource($this->whenLoaded('kategori')),
             'pemosting' => new UserResource($this->whenLoaded('pemosting')),
             'created_at' => $this->created_at?->toISOString(),
