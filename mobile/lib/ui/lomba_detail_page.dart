@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/lomba.dart';
+import '../repository/lomba_repository.dart';
+import '../state/auth_state.dart';
+import '../state/lomba_detail_state.dart';
+import '../state/lomba_list_state.dart';
+import '../state/pendaftaran_list_state.dart';
+import '../state/sync_state.dart';
+import 'ui_state_view.dart';
+
+void openLombaDetail(BuildContext context, int id) {
+  final repo = context.read<LombaRepository>();
+  final list = context.read<LombaListState>();
+  final pend = context.read<PendaftaranListState>();
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => ChangeNotifierProvider(
+        create: (_) => LombaDetailState(repo, id, onChanged: () {
+          list.load(refresh: true);
+          pend.load(refresh: true);
+        })
+          ..load(),
+        child: const LombaDetailPage(),
+      ),
+    ),
+  );
+}
+
+class LombaDetailPage extends StatefulWidget {
+  const LombaDetailPage({super.key});
+  @override
+  State<LombaDetailPage> createState() => _LombaDetailPageState();
+}
+
+class _LombaDetailPageState extends State<LombaDetailPage> {
+  final _catatan = TextEditingController();
+
+  @override
+  void dispose() {
+    _catatan.dispose();
+    super.dispose();
+  }
+
+  /// Cek apakah tanggal hari ini (YYYY-MM-DD) berada di luar rentang buka - tutup.
+  bool _isOutsideSchedule(Lomba l) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final buka = DateTime.tryParse(l.tanggalBuka);
+    final tutup = DateTime.tryParse(l.tanggalTutup);
+
+    if (buka != null && today.isBefore(DateTime(buka.year, buka.month, buka.day))) {
+      return true; // Belum dibuka
+    }
+    if (tutup != null && today.isAfter(DateTime(tutup.year, tutup.month, tutup.day))) {
+      return true; // Sudah tutup
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = context.watch<LombaDetailState>();
+    final repo = context.watch<LombaRepository>();
+    final me = context.watch<AuthState>().userId;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Detail Lomba')),
+      body: UiStateView<Lomba>(
+        state: d.state,
+        onRefresh: () => d.load(refresh: true),
+        onData: (l) {
+          final isOwner = l.pemostingId != null && l.pemostingId == me;
+          final registered = repo.isRegistered(l.id);
+          final pending = repo.hasPendingDaftar(l.id);
+          final full = l.sisaKuota != null && l.sisaKuota! <= 0;
+          final closed = l.status != 'terbit' || _isOutsideSchedule(l);
+
+          String label = 'Daftar';
+          if (registered) {
+            label = 'Sudah terdaftar';
+          } else if (pending) {
+            label = 'Menunggu sinkron';
+          } else if (closed) {
+            label = 'Pendaftaran ditutup';
+          } else if (full) {
+            label = 'Kuota penuh';
+          }
+
+          final canRegister = !(registered || pending || closed || full);
+          final enabled = canRegister && !d.submitting;
+
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(l.judul, style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text('Penyelenggara: ${l.penyelenggara}'),
+              if (l.pemostingNama != null) Text('Diposting oleh: ${l.pemostingNama}'),
+              const SizedBox(height: 12),
+              Text('Kategori: ${l.kategori}'),
+              Text('Buka: ${l.tanggalBuka}   Tutup: ${l.tanggalTutup}'),
+              Text(l.kuota == null
+                  ? 'Kuota: tanpa batas'
+                  : 'Kuota: ${l.kuota} (sisa ${l.sisaKuota})'),
+              Text('Status: ${l.status}'),
+              const SizedBox(height: 12),
+              Text(l.deskripsi),
+              const Divider(height: 32),
+              if (isOwner)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.campaign_outlined),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text(
+                            'Ini lomba yang kamu posting. Penyelenggara tidak '
+                            'dapat mendaftar ke lomba sendiri.',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else ...[
+                TextField(
+                  controller: _catatan,
+                  enabled: enabled,
+                  maxLength: 500,
+                  decoration: InputDecoration(
+                      labelText: 'Catatan (opsional)', errorText: d.catatanError),
+                ),
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: enabled
+                      ? () async {
+                          final msg = await d.daftar(_catatan.text);
+                          showSnack(msg); // Pop-up tetap dipertahankan sebagai fallback
+                        }
+                      : null,
+                  child: d.submitting
+                      ? const SizedBox(
+                          height: 18, width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(label),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
