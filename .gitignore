@@ -1,0 +1,5 @@
+.DS_Store
+Thumbs.db
+*.log
+backend/database/*.sqlite
+backend/database/*.sqlite-journal
