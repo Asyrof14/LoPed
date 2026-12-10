@@ -1,10 +1,10 @@
 # LoPed — Sistem Kumpulan, Pencarian, dan Kurasi Lomba
 
-Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** (PHP 8.2+), **Laravel Sanctum**, dan **PostgreSQL**. Skema database diselaraskan dengan [LoPed_skema_postgres.sql](Dokumen/LoPed_skema_postgres.sql) menggunakan satu peran akun (`role = 'user'`) dengan otorisasi berbasis kepemilikan objek (`Policy`).
+Backend REST API untuk aplikasi **LoPed** yang dibangun menggunakan **Laravel** (PHP 8.4.1+), **Laravel Sanctum**, dan **PostgreSQL**. Skema database diselaraskan dengan [LoPed_skema_postgres.sql](Dokumen/LoPed_skema_postgres.sql) menggunakan satu peran akun (`role = 'user'`) dengan otorisasi berbasis kepemilikan objek (`Policy`).
 
 ## Prasyarat
 
-- PHP >= 8.2 (ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`, `fileinfo`, `xml`, `ctype`, `json`)
+- PHP >= 8.4.1 (ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`, `fileinfo`, `xml`, `ctype`, `json`)
 - Composer >= 2.x
 - PostgreSQL >= 15 (atau SQLite untuk pengujian lokal tanpa PostgreSQL)
 

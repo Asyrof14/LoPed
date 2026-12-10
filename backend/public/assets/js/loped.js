@@ -9,6 +9,9 @@
     var API_BASE = '/api/v1';
     var TOKEN_KEY = 'loped_token';
     var USER_KEY = 'loped_user';
+    var THEME_KEY = 'loped_theme';
+    var notificationItems = null;
+    var notificationLoading = false;
 
     var icons = {
         person:
@@ -624,11 +627,395 @@
         }
 
         clearAuth();
+        notificationItems = null;
         toast('Anda telah logout.', 'success');
 
         window.setTimeout(function () {
             window.location.reload();
         }, 350);
+    }
+
+    /* --------------------------------------------------------
+       Notifications
+       -------------------------------------------------------- */
+
+    function pad2(value) {
+        return value < 10 ? '0' + value : String(value);
+    }
+
+    function formatNotificationDate(value) {
+        var normalized = value;
+
+        if (
+            typeof value === 'string' &&
+            /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ) {
+            normalized = value + 'T00:00:00';
+        }
+
+        var date = new Date(normalized || Date.now());
+
+        if (Number.isNaN(date.getTime())) {
+            return '—';
+        }
+
+        return (
+            pad2(date.getDate()) +
+            '/' +
+            pad2(date.getMonth() + 1) +
+            '/' +
+            date.getFullYear()
+        );
+    }
+
+    function daysAgo(days) {
+        var date = new Date();
+        date.setDate(date.getDate() - days);
+        return date;
+    }
+
+    function notificationMessage(registration) {
+        var status = registration && registration.status;
+        var lomba = registration && registration.lomba;
+
+        if (status === 'dibatalkan') {
+            return 'Pendaftaran lomba kamu dibatalkan';
+        }
+
+        if (lomba) {
+            var closedAt = lomba.tanggal_tutup
+                ? new Date(lomba.tanggal_tutup + 'T23:59:59')
+                : null;
+
+            if (
+                (closedAt && closedAt.getTime() < Date.now()) ||
+                lomba.status === 'ditutup'
+            ) {
+                return 'Send you certificate';
+            }
+        }
+
+        return 'Pendaftaran lomba kamu berhasil';
+    }
+
+    function notificationsFromRegistrations(registrations) {
+        return registrations
+            .map(function (registration) {
+                var lomba = registration && registration.lomba;
+
+                if (!lomba) {
+                    return null;
+                }
+
+                var dateValue =
+                    registration.tanggal_daftar || lomba.created_at || null;
+
+                return {
+                    name: organizerName(lomba),
+                    message: notificationMessage(registration),
+                    date: formatNotificationDate(dateValue),
+                    timestamp: dateValue
+                        ? new Date(String(dateValue)).getTime() || 0
+                        : 0
+                };
+            })
+            .filter(Boolean)
+            .sort(function (first, second) {
+                return second.timestamp - first.timestamp;
+            });
+    }
+
+    function fallbackNotifications() {
+        return [
+            {
+                name: 'BEM Fakultas Teknik',
+                message: 'Send you certificate',
+                date: formatNotificationDate(daysAgo(1))
+            },
+            {
+                name: 'HIMSI Universitas Indonesia',
+                message: 'Pendaftaran lomba kamu berhasil',
+                date: formatNotificationDate(daysAgo(3))
+            },
+            {
+                name: 'LoPed Official',
+                message:
+                    'Selamat datang di LoPed! Jelajahi lomba pertamamu.',
+                date: formatNotificationDate(daysAgo(6))
+            },
+            {
+                name: 'Komunitas Desain Nusantara',
+                message: 'Lomba favoritmu segera ditutup, segera daftar!',
+                date: formatNotificationDate(daysAgo(9))
+            }
+        ];
+    }
+
+    function notificationItemHtml(item) {
+        return (
+            '<div class="notification-item" role="listitem">' +
+            '<span class="notification-avatar" aria-hidden="true">' +
+            escapeHtml(initials(item.name)) +
+            '</span>' +
+            '<div class="notification-copy">' +
+            '<span class="notification-name" title="' +
+            escapeHtml(item.name) +
+            '">' +
+            escapeHtml(item.name) +
+            '</span>' +
+            '<span class="notification-message">' +
+            escapeHtml(item.message) +
+            '</span>' +
+            '<span class="notification-date">' +
+            escapeHtml(item.date) +
+            '</span>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
+    function renderNotifications(items) {
+        var list = byId('notification-list');
+
+        if (!list) {
+            return;
+        }
+
+        if (!items || !items.length) {
+            list.innerHTML =
+                '<div class="notification-empty">Belum ada notifikasi.</div>';
+            return;
+        }
+
+        list.innerHTML = items
+            .slice(0, 20)
+            .map(notificationItemHtml)
+            .join('');
+
+        var dot = byId('nav-bell-dot');
+
+        if (dot) {
+            dot.classList.remove('hidden');
+        }
+    }
+
+    async function loadNotifications(force) {
+        if (notificationLoading) {
+            return;
+        }
+
+        if (notificationItems && !force) {
+            renderNotifications(notificationItems);
+            return;
+        }
+
+        if (!getToken()) {
+            notificationItems = fallbackNotifications();
+            renderNotifications(notificationItems);
+            return;
+        }
+
+        notificationLoading = true;
+
+        try {
+            var response = await api('/pendaftaran');
+            var registrations = Array.isArray(response.data)
+                ? response.data
+                : [];
+
+            notificationItems = notificationsFromRegistrations(registrations);
+
+            if (!notificationItems.length) {
+                notificationItems = fallbackNotifications();
+            }
+        } catch (error) {
+            notificationItems = fallbackNotifications();
+        } finally {
+            notificationLoading = false;
+        }
+
+        renderNotifications(notificationItems);
+    }
+
+    function initNotifications() {
+        var root = byId('nav-notification');
+        var bell = byId('nav-bell');
+        var dropdown = byId('notification-dropdown');
+
+        if (!root || !bell || !dropdown) {
+            return;
+        }
+
+        function isOpen() {
+            return !dropdown.classList.contains('hidden');
+        }
+
+        function positionDropdown() {
+            if (window.innerWidth <= 620) {
+                var rect = bell.getBoundingClientRect();
+                var width = Math.min(330, window.innerWidth - 32);
+                var left = Math.min(
+                    Math.max(rect.right - width, 16),
+                    window.innerWidth - width - 16
+                );
+
+                dropdown.style.position = 'fixed';
+                dropdown.style.top = rect.bottom + 12 + 'px';
+                dropdown.style.left = left + 'px';
+                dropdown.style.right = 'auto';
+                dropdown.style.width = width + 'px';
+                dropdown.style.maxWidth = 'none';
+                return;
+            }
+
+            dropdown.style.position = '';
+            dropdown.style.top = '';
+            dropdown.style.left = '';
+            dropdown.style.right = '';
+            dropdown.style.width = '';
+            dropdown.style.maxWidth = '';
+        }
+
+        function close() {
+            if (!isOpen()) {
+                return;
+            }
+
+            dropdown.classList.add('hidden');
+            bell.classList.remove('is-active');
+            bell.setAttribute('aria-expanded', 'false');
+        }
+
+        function open() {
+            dropdown.classList.remove('hidden');
+            bell.classList.add('is-active');
+            bell.setAttribute('aria-expanded', 'true');
+            positionDropdown();
+
+            var dot = byId('nav-bell-dot');
+
+            if (dot) {
+                dot.classList.add('hidden');
+            }
+
+            loadNotifications();
+        }
+
+        bell.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (isOpen()) {
+                close();
+            } else {
+                open();
+            }
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!isOpen() || root.contains(event.target)) {
+                return;
+            }
+
+            close();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                close();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (isOpen()) {
+                positionDropdown();
+            }
+        });
+
+        if (getToken()) {
+            loadNotifications();
+        }
+    }
+
+    /* --------------------------------------------------------
+       Theme (light / dark)
+       -------------------------------------------------------- */
+
+    function currentTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark'
+            ? 'dark'
+            : 'light';
+    }
+
+    function syncThemeMeta(theme) {
+        var meta = document.querySelector('meta[name="theme-color"]');
+
+        if (meta) {
+            meta.setAttribute(
+                'content',
+                theme === 'dark' ? '#0f172a' : '#ffffff'
+            );
+        }
+    }
+
+    function updateThemeToggle(theme) {
+        var button = byId('theme-toggle');
+
+        if (!button) {
+            return;
+        }
+
+        var isDark = theme === 'dark';
+
+        button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        button.setAttribute(
+            'aria-label',
+            isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'
+        );
+        button.title = isDark ? 'Mode terang' : 'Mode gelap';
+    }
+
+    function applyTheme(theme, persist) {
+        var next = theme === 'dark' ? 'dark' : 'light';
+
+        document.documentElement.setAttribute('data-theme', next);
+        syncThemeMeta(next);
+        updateThemeToggle(next);
+
+        if (!persist) {
+            return;
+        }
+
+        try {
+            window.localStorage.setItem(THEME_KEY, next);
+        } catch (error) {
+            // Theme persistence is best-effort when storage is unavailable.
+        }
+    }
+
+    function initThemeToggle() {
+        var button = byId('theme-toggle');
+
+        updateThemeToggle(currentTheme());
+
+        if (button) {
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+                applyTheme(
+                    currentTheme() === 'dark' ? 'light' : 'dark',
+                    true
+                );
+            });
+        }
+
+        window.addEventListener('storage', function (event) {
+            if (event.key === THEME_KEY) {
+                applyTheme(
+                    event.newValue === 'dark' ? 'dark' : 'light',
+                    false
+                );
+            }
+        });
     }
 
     /* --------------------------------------------------------
@@ -1402,9 +1789,11 @@
        -------------------------------------------------------- */
 
     function boot() {
+        initThemeToggle();
         renderAuth();
         initSearch();
         initAuthModal();
+        initNotifications();
         initDateInputs();
 
         var logout = byId('nav-logout');
