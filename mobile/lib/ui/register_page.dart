@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../state/auth_state.dart';
 import '../state/lomba_list_state.dart';
+import '../state/notifikasi_state.dart';
 import '../state/pendaftaran_list_state.dart';
 import 'login_page.dart';
 
@@ -38,6 +39,7 @@ class _RegisterPageState extends State<RegisterPage> {
     if (ok && a.status == AuthStatus.loggedIn) {
       context.read<LombaListState>().load(refresh: true);
       context.read<PendaftaranListState>().load(refresh: true);
+      context.read<NotifikasiState>().load();
       if (Navigator.canPop(context)) {
         Navigator.pop(context);
       }

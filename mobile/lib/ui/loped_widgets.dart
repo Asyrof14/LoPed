@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/lomba.dart';
+import '../models/notifikasi.dart';
 import '../state/auth_state.dart';
 import '../state/lomba_list_state.dart';
+import '../state/notifikasi_state.dart';
 import '../state/pendaftaran_list_state.dart';
 import 'login_page.dart';
+import 'lomba_detail_page.dart';
 import 'register_page.dart';
 
 /// Top Bar tetap: LOPED di kiri, Sign In/Sign Up (guest) atau Lonceng & Avatar Popup (logged in).
@@ -18,6 +21,185 @@ class LopedTopBar extends StatelessWidget {
         ? nama.trim()
         : (email != null && email.trim().isNotEmpty ? email.trim() : 'U');
     return src[0].toUpperCase();
+  }
+
+  Future<void> _showNotificationPopup(
+    BuildContext context,
+    Offset tapPosition,
+    NotifikasiState notifState,
+  ) async {
+    // Segarkan daftar notifikasi saat dibuka
+    notifState.load();
+
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final items = notifState.items;
+
+    final selected = await showMenu<dynamic>(
+      context: context,
+      color: Colors.white,
+      elevation: 10,
+      shadowColor: Colors.black26,
+      constraints: const BoxConstraints(minWidth: 310, maxWidth: 360),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFEEEEEE), width: 1),
+      ),
+      position: RelativeRect.fromRect(
+        Rect.fromLTWH(tapPosition.dx, tapPosition.dy + 14, 0, 0),
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        // Header Popup: "Notification" di kiri, "Tandai dibaca" di kanan
+        PopupMenuItem<dynamic>(
+          value: 'mark_all',
+          padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+          child: Row(
+            children: [
+              const Text(
+                'Notification',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'Tandai dibaca',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: notifState.unreadCount > 0
+                      ? const Color(0xFF00897B)
+                      : Colors.black38,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(height: 1),
+        if (items.isEmpty)
+          const PopupMenuItem<dynamic>(
+            enabled: false,
+            padding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+            child: Center(
+              child: Text(
+                'Belum ada notifikasi.',
+                style: TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+            ),
+          )
+        else
+          for (final n in items.take(8))
+            PopupMenuItem<dynamic>(
+              value: n,
+              padding: EdgeInsets.zero,
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: n.dibaca
+                      ? Colors.white
+                      : const Color(0xFFE7F2F0), // Hijau muda lembut untuk unread
+                  border: const Border(
+                    bottom: BorderSide(color: Color(0xFFEEEEEE), width: 0.8),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Avatar pengirim
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF4F7973),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _initial(n.judul, null),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Judul, Pesan, Tanggal
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  n.judul,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                              if (!n.dibaca)
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  margin: const EdgeInsets.only(left: 6),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFF009688),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            n.pesan,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              height: 1.35,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          if (n.tanggalSingkat.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              n.tanggalSingkat,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+      ],
+    );
+
+    if (!context.mounted || selected == null) return;
+
+    if (selected == 'mark_all') {
+      await notifState.markAllAsRead();
+    } else if (selected is NotifikasiItem) {
+      await notifState.markAsRead(selected.id);
+      if (context.mounted && selected.lombaId != null) {
+        openLombaDetail(context, selected.lombaId!);
+      }
+    }
   }
 
   Future<void> _showProfileMenu(
@@ -45,7 +227,6 @@ class LopedTopBar extends StatelessWidget {
         Offset.zero & overlay.size,
       ),
       items: [
-        // Header Nama & Email (non-clickable)
         PopupMenuItem<String>(
           enabled: false,
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
@@ -74,7 +255,6 @@ class LopedTopBar extends StatelessWidget {
           ),
         ),
         const PopupMenuDivider(height: 1),
-        // Menu My Competition
         const PopupMenuItem<String>(
           value: 'my_comp',
           padding: EdgeInsets.symmetric(horizontal: 18, vertical: 4),
@@ -94,7 +274,6 @@ class LopedTopBar extends StatelessWidget {
             ],
           ),
         ),
-        // Tombol Sign Out merah muda
         PopupMenuItem<String>(
           value: 'sign_out',
           padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
@@ -134,6 +313,7 @@ class LopedTopBar extends StatelessWidget {
     } else if (action == 'sign_out') {
       await auth.logout();
       if (context.mounted) {
+        context.read<NotifikasiState>().clear();
         context.read<LombaListState>().load(refresh: true);
         context.read<PendaftaranListState>().load(refresh: true);
         if (Navigator.canPop(context)) {
@@ -146,7 +326,9 @@ class LopedTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
+    final notif = context.watch<NotifikasiState>();
     final isLoggedIn = auth.status == AuthStatus.loggedIn;
+    final unread = notif.unreadCount;
 
     return Container(
       color: Colors.white,
@@ -164,7 +346,6 @@ class LopedTopBar extends StatelessWidget {
           ),
           const Spacer(),
           if (!isLoggedIn) ...[
-            // Mode belum login: tombol Sign In & Sign Up yang jelas
             TextButton(
               onPressed: () {
                 Navigator.push(
@@ -205,27 +386,54 @@ class LopedTopBar extends StatelessWidget {
               ),
             ),
           ] else ...[
-            // Mode sudah login: Lonceng + Avatar oranye berinisial
-            Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: Color(0xFFEEEEEE),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                onPressed: () {
-                  // Notifikasi dibiarkan dulu
-                },
-                icon: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Colors.black87,
-                  size: 20,
-                ),
-                padding: EdgeInsets.zero,
+            // Tombol Lonceng + Badge Merah
+            GestureDetector(
+              onTapDown: (details) =>
+                  _showNotificationPopup(context, details.globalPosition, notif),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEEEEEE),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.notifications_none_rounded,
+                      color: Colors.black87,
+                      size: 20,
+                    ),
+                  ),
+                  if (unread > 0)
+                    Positioned(
+                      top: -3,
+                      right: -3,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD32F2F),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        constraints: const BoxConstraints(minWidth: 18),
+                        child: Text(
+                          unread > 99 ? '99+' : '$unread',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(width: 10),
+            // Avatar Profil Oranye
             GestureDetector(
               onTapDown: (details) =>
                   _showProfileMenu(context, details.globalPosition, auth),

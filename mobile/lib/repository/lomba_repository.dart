@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../api/api_client.dart';
 import '../models/lomba.dart';
 import '../models/pendaftaran.dart';
+import '../models/notifikasi.dart';
 import 'local_store.dart';
 
 enum WriteOutcome { done, queued }
@@ -264,5 +265,21 @@ class LombaRepository extends ChangeNotifier {
     _registered.add(id);
     await _store.setJson('registered', _registered.toList());
     notifyListeners();
+  }
+
+  Future<List<NotifikasiItem>> notifikasiSaya() async {
+    final res = await _api.request('GET', '/notifikasi');
+    final raw = (res['data'] as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+    return raw.map(NotifikasiItem.fromJson).toList();
+  }
+
+  Future<void> tandaiNotifikasiDibaca(int id) async {
+    await _api.request('PATCH', '/notifikasi/$id/baca');
+  }
+
+  Future<void> tandaiSemuaNotifikasiDibaca() async {
+    await _api.request('POST', '/notifikasi/baca-semua');
   }
 }

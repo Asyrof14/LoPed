@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/lomba.dart';
 import '../models/ui_state.dart';
 import '../state/lomba_list_state.dart';
+import '../state/notifikasi_state.dart';
 import '../state/pendaftaran_list_state.dart';
 import '../state/sync_state.dart';
 import 'lomba_tab.dart';
@@ -23,6 +24,7 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.read<PendaftaranListState>().load();
+      context.read<NotifikasiState>().load();
       await context.read<LombaListState>().load();
       if (mounted) context.read<SyncState>().syncNow();
     });
