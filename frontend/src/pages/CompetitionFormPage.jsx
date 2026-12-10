@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ImagePlus, Link2, Trash2 } from 'lucide-react';
+import { ImagePlus, Trash2 } from 'lucide-react';
 import AuthPromptBanner from '../components/AuthPromptBanner';
 import { useAuth } from '../context/AuthContext';
 import { lopedApi, uploadPosterToCloudinary } from '../api/lopedApi';
@@ -22,7 +22,6 @@ export default function CompetitionFormPage() {
   const [kuota, setKuota] = useState('');
   const [status, setStatus] = useState('terbit');
   const [posters, setPosters] = useState([]);
-  const [posterUrlInput, setPosterUrlInput] = useState('');
 
   const [loadingInit, setLoadingInit] = useState(isEdit);
   const [uploadingPoster, setUploadingPoster] = useState(false);
@@ -94,17 +93,6 @@ export default function CompetitionFormPage() {
     } finally {
       setUploadingPoster(false);
     }
-  };
-
-  const handleAddPosterUrl = () => {
-    const url = posterUrlInput.trim();
-    if (!url) return;
-    if (posters.length >= 5) {
-      setFieldErrors((prev) => ({ ...prev, gambar: 'Maksimal 5 poster lomba.' }));
-      return;
-    }
-    setPosters((prev) => [...prev, url]);
-    setPosterUrlInput('');
   };
 
   const handleRemovePoster = (index) => {
@@ -357,30 +345,9 @@ export default function CompetitionFormPage() {
                     className="hidden"
                   />
                 </label>
-
-                <div className="flex flex-1 items-center gap-2">
-                  <div className="flex flex-1 items-center gap-2 rounded-full border border-black/20 px-4 py-2 dark:border-white/20">
-                    <Link2
-                      size={16}
-                      className="shrink-0 text-[#777777] dark:text-[#9ca3af]"
-                    />
-                    <input
-                      type="url"
-                      value={posterUrlInput}
-                      onChange={(e) => setPosterUrlInput(e.target.value)}
-                      placeholder="atau tempel URL gambar (https://...)"
-                      className="w-full bg-transparent text-sm text-black placeholder:text-[#777777] focus:outline-none dark:text-white dark:placeholder:text-[#9ca3af]"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleAddPosterUrl}
-                    disabled={posters.length >= 5 || !posterUrlInput.trim()}
-                    className="cursor-pointer rounded-full bg-[#d9d9d9] px-4 py-2 text-sm font-medium text-black transition hover:bg-[#c8c8c8] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#2f333b] dark:text-white dark:hover:bg-[#3c414b]"
-                  >
-                    Add URL
-                  </button>
-                </div>
+                <span className="text-xs text-[#777777] dark:text-[#9ca3af]">
+                  Maksimal 5 gambar (JPG, PNG, WEBP)
+                </span>
               </div>
 
               {fieldErrors.gambar && (

@@ -5,7 +5,6 @@ import {
   Download,
   Edit3,
   ExternalLink,
-  Link2,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -35,8 +34,6 @@ export default function CompetitionDetailPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [uploadingCertId, setUploadingCertId] = useState(null);
-  const [urlInputId, setUrlInputId] = useState(null);
-  const [certUrlDraft, setCertUrlDraft] = useState('');
 
   const fetchDetail = useCallback(async () => {
     if (!isAuthenticated || !id) return;
@@ -145,36 +142,6 @@ export default function CompetitionDetailPage() {
         err.fieldErrors?.sertifikat ||
           err.message ||
           'Gagal mengunggah sertifikat.',
-      );
-    } finally {
-      setUploadingCertId(null);
-    }
-  };
-
-  const handleCertificateUrlSubmit = async (reg) => {
-    const trimmed = certUrlDraft.trim();
-    if (!trimmed) return;
-
-    setUploadingCertId(reg.id);
-    setActionError(null);
-    setActionMsg(null);
-    try {
-      const updated = await lopedApi.uploadParticipantCertificate(reg.id, {
-        url: trimmed,
-      });
-      setRegistrations((prev) =>
-        prev.map((item) => (item.id === reg.id ? updated : item)),
-      );
-      setUrlInputId(null);
-      setCertUrlDraft('');
-      setActionMsg(
-        `Sertifikat untuk ${reg.peserta?.nama || 'peserta'} berhasil dikirim & notifikasi terkirim.`,
-      );
-    } catch (err) {
-      setActionError(
-        err.fieldErrors?.sertifikat_url ||
-          err.message ||
-          'Gagal mengirim URL sertifikat.',
       );
     } finally {
       setUploadingCertId(null);
@@ -404,7 +371,6 @@ export default function CompetitionDetailPage() {
               <div className="space-y-3">
                 {registrations.map((reg) => {
                   const isUploading = uploadingCertId === reg.id;
-                  const showUrlForm = urlInputId === reg.id;
                   const participantName = reg.peserta?.nama || 'Peserta';
                   const participantInitial = participantName
                     .charAt(0)
@@ -465,41 +431,8 @@ export default function CompetitionDetailPage() {
                               className="hidden"
                             />
                           </label>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUrlInputId(showUrlForm ? null : reg.id);
-                              setCertUrlDraft(reg.sertifikat || '');
-                            }}
-                            title="Kirim lewat URL sertifikat"
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/20 px-3 py-1.5 text-xs font-medium text-[#4f4f4f] transition hover:bg-[#ebebeb] dark:border-white/20 dark:text-[#b0b5bf] dark:hover:bg-[#272a30]"
-                          >
-                            <Link2 size={13} />
-                            <span>URL</span>
-                          </button>
                         </div>
                       </div>
-
-                      {showUrlForm && (
-                        <div className="mt-3 flex items-center gap-2 border-t border-black/10 pt-3 dark:border-white/10">
-                          <input
-                            type="url"
-                            value={certUrlDraft}
-                            onChange={(e) => setCertUrlDraft(e.target.value)}
-                            placeholder="Tempel URL sertifikat (https://...)"
-                            className="min-w-0 flex-1 rounded-full border border-black/25 bg-white px-4 py-2 text-xs text-black focus:border-[#fab34a] focus:outline-none dark:border-white/20 dark:bg-[#111214] dark:text-white"
-                          />
-                          <button
-                            type="button"
-                            disabled={isUploading || !certUrlDraft.trim()}
-                            onClick={() => handleCertificateUrlSubmit(reg)}
-                            className="cursor-pointer rounded-full bg-[#fab34a] px-4 py-2 text-xs font-semibold text-black disabled:opacity-40"
-                          >
-                            Kirim
-                          </button>
-                        </div>
-                      )}
                     </div>
                   );
                 })}
