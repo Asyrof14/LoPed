@@ -26,9 +26,10 @@ class UpdateLombaRequest extends FormRequest
             'kategori_id' => ['sometimes', 'required', 'integer', 'exists:kategori,id'],
             'penyelenggara' => ['sometimes', 'nullable', 'string', 'max:150'],
             'tanggal_buka' => ['sometimes', 'required', 'date'],
-            'tanggal_tutup' => ['sometimes', 'required', 'date'],
+            'tanggal_tutup' => ['sometimes', 'required', 'date', 'after:tanggal_buka'],
             'kuota' => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'gambar' => ['sometimes', 'nullable', 'image', 'max:2048'],
+            'gambar'   => ['sometimes', 'nullable', 'array', 'max:5'],
+            'gambar.*' => ['sometimes', 'string', 'url', 'max:255'],
             'status' => ['sometimes', 'string', Rule::in(Lomba::STATUSES)],
         ];
     }

@@ -12,14 +12,11 @@ class PendaftaranTab extends StatelessWidget {
 
   /// Hanya bisa dibatalkan jika status masih 'terdaftar', lomba masih 'terbit',
   /// dan tanggal hari ini (kalender asli) belum melewati tanggal_tutup.
-  bool _bisaDibatalkan(Pendaftaran p) {
+ bool _bisaDibatalkan(Pendaftaran p) {
     if (!p.aktif || p.lomba.status != 'terbit') return false;
-    final tutup = DateTime.tryParse(p.lomba.tanggalTutup);
+    final tutup = DateTime.tryParse(p.lomba.tanggalTutup.replaceFirst(' ', 'T'));
     if (tutup == null) return true;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final batas = DateTime(tutup.year, tutup.month, tutup.day);
-    return !today.isAfter(batas);
+    return !DateTime.now().isAfter(tutup);
   }
 
   Future<void> _konfirmasiBatal(

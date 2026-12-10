@@ -56,25 +56,19 @@ class LombaController extends Controller
 
         $user = $request->user();
         $data = $request->validated();
-
-        $gambarPath = null;
-        if ($request->hasFile('gambar')) {
-            $gambarPath = $request->file('gambar')->store('posters', 'public');
-        }
-
         $requestedStatus = $data['status'] ?? Lomba::STATUS_DRAFT;
 
         $lomba = Lomba::create([
-            'user_id' => $user->id,
-            'kategori_id' => $data['kategori_id'],
-            'judul' => $data['judul'],
-            'deskripsi' => $data['deskripsi'],
-            'gambar' => $gambarPath,
+            'user_id'       => $user->id,
+            'kategori_id'   => $data['kategori_id'],
+            'judul'         => $data['judul'],
+            'deskripsi'     => $data['deskripsi'],
+            'gambar'        => $data['gambar'] ?? [],
             'penyelenggara' => $data['penyelenggara'] ?? $user->nama,
-            'tanggal_buka' => $data['tanggal_buka'],
+            'tanggal_buka'  => $data['tanggal_buka'],
             'tanggal_tutup' => $data['tanggal_tutup'],
-            'kuota' => $data['kuota'] ?? null,
-            'status' => $requestedStatus,
+            'kuota'         => $data['kuota'] ?? null,
+            'status'        => $requestedStatus,
         ]);
 
         return ApiResponse::success(
@@ -90,9 +84,9 @@ class LombaController extends Controller
 
         $data = $request->validated();
 
-        if ($request->hasFile('gambar')) {
+        if (array_key_exists('gambar', $data)) {
             $this->deleteLocalPoster($lomba->gambar);
-            $data['gambar'] = $request->file('gambar')->store('posters', 'public');
+            $data['gambar'] = $data['gambar'] ?? [];
         }
 
         $lomba->update($data);
@@ -136,12 +130,19 @@ class LombaController extends Controller
         ]);
     }
 
-    private function deleteLocalPoster(?string $path): void
+    private function deleteLocalPoster(array|string|null $paths): void
     {
-        if (! $path || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+        if (! $paths) {
             return;
         }
 
-        Storage::disk('public')->delete($path);
+        $list = is_array($paths) ? $paths : [$paths];
+
+        foreach ($list as $path) {
+            if (! is_string($path) || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                continue;
+            }
+            Storage::disk('public')->delete($path);
+        }
     }
 }

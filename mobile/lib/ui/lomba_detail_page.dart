@@ -43,18 +43,16 @@ class _LombaDetailPageState extends State<LombaDetailPage> {
     super.dispose();
   }
 
-  /// Cek apakah tanggal hari ini (YYYY-MM-DD) berada di luar rentang buka - tutup.
   bool _isOutsideSchedule(Lomba l) {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final buka = DateTime.tryParse(l.tanggalBuka);
-    final tutup = DateTime.tryParse(l.tanggalTutup);
+    final buka = DateTime.tryParse(l.tanggalBuka.replaceFirst(' ', 'T'));
+    final tutup = DateTime.tryParse(l.tanggalTutup.replaceFirst(' ', 'T'));
 
-    if (buka != null && today.isBefore(DateTime(buka.year, buka.month, buka.day))) {
-      return true; // Belum dibuka
+    if (buka != null && now.isBefore(buka)) {
+      return true; // Belum masuk jam buka
     }
-    if (tutup != null && today.isAfter(DateTime(tutup.year, tutup.month, tutup.day))) {
-      return true; // Sudah tutup
+    if (tutup != null && now.isAfter(tutup)) {
+      return true; // Sudah melewati jam tutup
     }
     return false;
   }
@@ -95,6 +93,30 @@ class _LombaDetailPageState extends State<LombaDetailPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
+              if (l.gambar.isNotEmpty) ...[
+                SizedBox(
+                  height: 220,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: l.gambar.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    itemBuilder: (_, i) => ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        l.gambar[i],
+                        height: 220,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 180,
+                          color: Colors.grey.shade200,
+                          child: const Icon(Icons.broken_image_outlined),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               Text(l.judul, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text('Penyelenggara: ${l.penyelenggara}'),
@@ -140,7 +162,7 @@ class _LombaDetailPageState extends State<LombaDetailPage> {
                   onPressed: enabled
                       ? () async {
                           final msg = await d.daftar(_catatan.text);
-                          showSnack(msg); // Pop-up tetap dipertahankan sebagai fallback
+                          showSnack(msg);
                         }
                       : null,
                   child: d.submitting

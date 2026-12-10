@@ -24,9 +24,10 @@ class StoreLombaRequest extends FormRequest
             'kategori_id' => ['required', 'integer', 'exists:kategori,id'],
             'penyelenggara' => ['nullable', 'string', 'max:150'],
             'tanggal_buka' => ['required', 'date'],
-            'tanggal_tutup' => ['required', 'date', 'after_or_equal:tanggal_buka'],
+            'tanggal_tutup' => ['required', 'date', 'after:tanggal_buka'],
             'kuota' => ['nullable', 'integer', 'min:1'],
-            'gambar' => ['nullable', 'image', 'max:2048'],
+            'gambar'   => ['nullable', 'array', 'max:5'],
+            'gambar.*' => ['string', 'url', 'max:255'],
             'status' => ['nullable', 'string', Rule::in(Lomba::STATUSES)],
         ];
     }

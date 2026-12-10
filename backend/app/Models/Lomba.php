@@ -50,8 +50,9 @@ class Lomba extends Model
     protected function casts(): array
     {
         return [
-            'tanggal_buka' => 'date',
-            'tanggal_tutup' => 'date',
+            'tanggal_buka' => 'datetime',
+            'tanggal_tutup' => 'datetime',
+            'gambar' => 'array',
             'kuota' => 'integer',
         ];
     }
