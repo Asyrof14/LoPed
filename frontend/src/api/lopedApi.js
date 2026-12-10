@@ -1,4 +1,4 @@
-import { apiRequest } from './client';
+import { ApiError, apiRequest } from './client';
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'wfhi0z7z';
 const UPLOAD_PRESET =
@@ -93,6 +93,43 @@ export const lopedApi = {
       method: 'DELETE',
     });
     return res.data;
+  },
+
+  async getNotifications() {
+    try {
+      const res = await apiRequest('/notifikasi');
+      const rawData = res?.data;
+      const items = Array.isArray(rawData)
+        ? rawData
+        : Array.isArray(rawData?.items)
+          ? rawData.items
+          : [];
+      const unreadCount =
+        typeof res?.unread_count === 'number'
+          ? res.unread_count
+          : typeof rawData?.unread_count === 'number'
+            ? rawData.unread_count
+            : items.filter((n) => !n.is_read && !n.dibaca_pada).length;
+
+      return { items, unreadCount, supported: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        return { items: [], unreadCount: 0, supported: false };
+      }
+      throw err;
+    }
+  },
+
+  async markNotificationRead(id) {
+    return apiRequest(`/notifikasi/${id}/baca`, {
+      method: 'PATCH',
+    });
+  },
+
+  async markAllNotificationsRead() {
+    return apiRequest('/notifikasi/baca-semua', {
+      method: 'PATCH',
+    });
   },
 };
 

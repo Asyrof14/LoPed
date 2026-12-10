@@ -1,14 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Bell, LogOut, Menu, User, X } from 'lucide-react';
 import searchIcon from '../assets/icons/search.svg';
 import { useAuth } from '../context/AuthContext';
+import { lopedApi } from '../api/lopedApi';
+import { formatDateDisplay } from '../utils/formatters';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifSupported, setNotifSupported] = useState(true);
+  const [notifLoading, setNotifLoading] = useState(false);
+
+  const actionsRef = useRef(null);
 
   const searchParams = new URLSearchParams(location.search);
   const urlQuery = searchParams.get('q') || '';
@@ -17,6 +29,99 @@ export default function Navbar() {
   useEffect(() => {
     setQuery(urlQuery);
   }, [urlQuery]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setNotifOpen(false);
+    setProfileOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const handlePointerDown = (e) => {
+      if (actionsRef.current && !actionsRef.current.contains(e.target)) {
+        setNotifOpen(false);
+        setProfileOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const loadNotifications = useCallback(async () => {
+    if (!isAuthenticated) {
+      setNotifications([]);
+      setUnreadCount(0);
+      return;
+    }
+    setNotifLoading(true);
+    try {
+      const res = await lopedApi.getNotifications();
+      setNotifications(res.items);
+      setUnreadCount(res.unreadCount);
+      setNotifSupported(res.supported);
+    } catch {
+      // Keep navbar quiet if transient error occurs.
+    } finally {
+      setNotifLoading(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
+
+  const handleToggleNotif = () => {
+    const next = !notifOpen;
+    setProfileOpen(false);
+    setNotifOpen(next);
+    if (next) {
+      loadNotifications();
+    }
+  };
+
+  const handleToggleProfile = () => {
+    setNotifOpen(false);
+    setProfileOpen((prev) => !prev);
+  };
+
+  const handleNotificationClick = async (item) => {
+    const isUnread = !item.is_read && !item.dibaca_pada;
+    if (isUnread) {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)),
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+      try {
+        await lopedApi.markNotificationRead(item.id);
+      } catch {
+        // Ignore silent failure on read sync.
+      }
+    }
+    setNotifOpen(false);
+    if (item.lomba_id) {
+      navigate(`/competitions/${item.lomba_id}`);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setUnreadCount(0);
+    try {
+      await lopedApi.markAllNotificationsRead();
+    } catch {
+      loadNotifications();
+    }
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -28,8 +133,12 @@ export default function Navbar() {
   const handleLogout = async () => {
     await logout();
     setMobileOpen(false);
+    setProfileOpen(false);
+    setNotifOpen(false);
     navigate('/login');
   };
+
+  const userInitial = user?.nama?.charAt(0)?.toUpperCase() || 'U';
 
   const navLinkClass = ({ isActive }) =>
     `text-base lg:text-lg transition-colors whitespace-nowrap ${
@@ -85,22 +194,149 @@ export default function Navbar() {
           </form>
 
           {isAuthenticated ? (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2.5 rounded-full bg-[#ebebeb] py-1.5 pl-2 pr-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fab34a] text-sm font-semibold text-black">
-                  {user?.nama?.charAt(0)?.toUpperCase() || 'U'}
-                </span>
-                <span className="max-w-[140px] truncate text-sm font-medium text-black">
-                  {user?.nama}
-                </span>
+            <div ref={actionsRef} className="relative flex items-center gap-3">
+              {/* Notification Bell */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={handleToggleNotif}
+                  aria-label="Notifikasi"
+                  aria-expanded={notifOpen}
+                  className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#ebebeb] text-black transition hover:bg-[#d9d9d9]"
+                >
+                  <Bell size={20} />
+                  {unreadCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#fab34a] px-1 text-[11px] font-bold text-black ring-2 ring-white">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className="absolute right-0 mt-3 w-80 overflow-hidden rounded-3xl border border-black/10 bg-white shadow-xl">
+                    <div className="flex items-center justify-between border-b border-black/10 px-5 py-3.5">
+                      <span className="font-display text-sm font-semibold text-black">
+                        Notifikasi
+                      </span>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleMarkAllRead}
+                          className="cursor-pointer text-xs font-medium text-black/70 underline hover:text-black"
+                        >
+                          Tandai semua dibaca
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto">
+                      {notifLoading ? (
+                        <div className="space-y-3 p-5">
+                          <div className="h-4 w-3/4 animate-pulse rounded bg-[#ebebeb]" />
+                          <div className="h-4 w-1/2 animate-pulse rounded bg-[#ebebeb]" />
+                        </div>
+                      ) : !notifSupported ? (
+                        <div className="px-5 py-8 text-center">
+                          <p className="text-sm font-medium text-black">
+                            Belum ada notifikasi
+                          </p>
+                          <p className="mt-1 text-xs text-[#777777]">
+                            Menunggu endpoint <code>/api/v1/notifikasi</code>{' '}
+                            dari backend.
+                          </p>
+                        </div>
+                      ) : notifications.length === 0 ? (
+                        <div className="px-5 py-8 text-center">
+                          <p className="text-sm text-[#777777]">
+                            Belum ada notifikasi baru.
+                          </p>
+                        </div>
+                      ) : (
+                        <ul className="divide-y divide-black/5">
+                          {notifications.map((item) => {
+                            const unread = !item.is_read && !item.dibaca_pada;
+                            return (
+                              <li key={item.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleNotificationClick(item)}
+                                  className={`w-full cursor-pointer px-5 py-3.5 text-left transition hover:bg-[#ebebeb]/60 ${
+                                    unread ? 'bg-[#fab34a]/10' : 'bg-white'
+                                  }`}
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <p className="text-sm font-semibold text-black">
+                                      {item.judul || 'Notifikasi'}
+                                    </p>
+                                    {unread && (
+                                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#fab34a]" />
+                                    )}
+                                  </div>
+                                  {item.pesan && (
+                                    <p className="mt-0.5 line-clamp-2 text-xs text-[#4f4f4f]">
+                                      {item.pesan}
+                                    </p>
+                                  )}
+                                  {item.created_at && (
+                                    <p className="mt-1 text-[11px] text-[#777777]">
+                                      {formatDateDisplay(item.created_at)}
+                                    </p>
+                                  )}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="cursor-pointer rounded-full bg-[#d9d9d9] px-5 py-2.5 text-sm font-medium text-black transition hover:bg-[#c8c8c8] whitespace-nowrap"
-              >
-                Sign Out
-              </button>
+
+              {/* Circular Profile Avatar */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={handleToggleProfile}
+                  aria-label="Profil pengguna"
+                  aria-expanded={profileOpen}
+                  title={user?.nama || 'Profil'}
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#fab34a] text-base font-bold text-black ring-2 ring-black/5 transition hover:bg-[#e59d32]"
+                >
+                  {userInitial}
+                </button>
+
+                {profileOpen && (
+                  <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-3xl border border-black/10 bg-white shadow-xl">
+                    <div className="border-b border-black/10 px-5 py-4">
+                      <p className="truncate font-display text-sm font-semibold text-black">
+                        {user?.nama}
+                      </p>
+                      <p className="truncate text-xs text-[#777777]">
+                        {user?.email}
+                      </p>
+                    </div>
+
+                    <div className="p-2">
+                      <Link
+                        to="/my-competitions"
+                        className="flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm text-black transition hover:bg-[#ebebeb]"
+                      >
+                        <User size={16} />
+                        <span>My Competition</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
+                      >
+                        <LogOut size={16} />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           ) : (
             <div className="flex items-center gap-4">
@@ -174,13 +410,23 @@ export default function Navbar() {
           <div className="mt-4 border-t border-black/10 pt-4">
             {isAuthenticated ? (
               <div className="flex items-center justify-between gap-3">
-                <span className="truncate text-sm font-medium">
-                  {user?.nama}
-                </span>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fab34a] text-sm font-bold text-black">
+                    {userInitial}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-black">
+                      {user?.nama}
+                    </p>
+                    <p className="truncate text-xs text-[#777777]">
+                      {user?.email}
+                    </p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="rounded-full bg-[#d9d9d9] px-5 py-2 text-sm font-medium text-black"
+                  className="shrink-0 rounded-full bg-[#d9d9d9] px-5 py-2 text-sm font-medium text-black"
                 >
                   Sign Out
                 </button>
