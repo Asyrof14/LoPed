@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/lomba.dart';
-import '../models/pendaftaran.dart';
-import '../models/ui_state.dart';
 import '../repository/lomba_repository.dart';
 import '../state/auth_state.dart';
 import '../state/lomba_detail_state.dart';
 import '../state/lomba_list_state.dart';
 import '../state/pendaftaran_list_state.dart';
 import '../state/sync_state.dart';
-import 'lomba_peserta_section.dart';
 import 'ui_state_view.dart';
 
 void openLombaDetail(BuildContext context, int id) {
@@ -60,40 +57,10 @@ class _LombaDetailPageState extends State<LombaDetailPage> {
     return false;
   }
 
-  void _previewSertifikat(BuildContext context, String title, String url) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Sertifikat — $title'),
-        content: SizedBox(
-          width: 420,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.network(
-              url,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Padding(
-                padding: const EdgeInsets.all(16),
-                child: SelectableText('Berkas sertifikat:\n$url'),
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final d = context.watch<LombaDetailState>();
     final repo = context.watch<LombaRepository>();
-    final pendState = context.watch<PendaftaranListState>().state;
     final me = context.watch<AuthState>().userId;
 
     return Scaffold(
@@ -164,7 +131,7 @@ class _LombaDetailPageState extends State<LombaDetailPage> {
               const SizedBox(height: 12),
               Text(l.deskripsi),
               const Divider(height: 32),
-              if (isOwner) ...[
+              if (isOwner)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -181,31 +148,8 @@ class _LombaDetailPageState extends State<LombaDetailPage> {
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                LombaPesertaSection(lombaId: l.id),
-              ]
+                )
               else ...[
-                if (pendState case UiData<List<Pendaftaran>>(:final data))
-                  for (final p in data)
-                    if (p.lomba.id == l.id && p.sertifikatUrl != null) ...[
-                      Card(
-                        color: Colors.teal.withValues(alpha: 0.08),
-                        child: ListTile(
-                          leading: Icon(Icons.workspace_premium_outlined,
-                              color: Colors.teal.shade700),
-                          title: const Text('Sertifikat Kamu Tersedia'),
-                          subtitle: const Text(
-                              'Penyelenggara sudah mengunggah sertifikat untukmu.'),
-                          trailing: FilledButton(
-                            onPressed: () => _previewSertifikat(
-                                context, l.judul, p.sertifikatUrl!),
-                            child: const Text('Lihat'),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
                 TextField(
                   controller: _catatan,
                   enabled: enabled,

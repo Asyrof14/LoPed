@@ -1,10 +1,7 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../api/api_client.dart';
 import '../models/lomba.dart';
-import '../models/notifikasi.dart';
 import '../models/pendaftaran.dart';
 import 'local_store.dart';
 
@@ -231,49 +228,5 @@ class LombaRepository extends ChangeNotifier {
     _registered.remove(lombaId);
     await _store.setJson('registered', _registered.toList());
     notifyListeners();
-  }
-
-  /// Daftar peserta terdaftar pada lomba milik sendiri.
-  Future<List<Pendaftaran>> pesertaLomba(int lombaId) async {
-    final res = await _api.request('GET', '/lomba/$lombaId/pendaftaran');
-    final raw = (res['data'] as List)
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .toList();
-    return raw.map(Pendaftaran.fromJson).toList();
-  }
-
-  /// Unggah sertifikat peserta oleh pembuat lomba.
-  Future<Pendaftaran> uploadSertifikat(int pendaftaranId, XFile file) async {
-    final bytes = await file.readAsBytes();
-    final formData = FormData.fromMap({
-      'sertifikat': MultipartFile.fromBytes(bytes, filename: file.name),
-    });
-    final res = await _api.request(
-      'POST',
-      '/pendaftaran/$pendaftaranId/sertifikat',
-      body: formData,
-    );
-    return Pendaftaran.fromJson(Map<String, dynamic>.from(res['data'] as Map));
-  }
-
-  /// Ambil daftar notifikasi pengguna yang sedang login.
-  Future<({int unreadCount, List<NotifikasiItem> items})> notifikasi() async {
-    final res = await _api.request('GET', '/notifikasi');
-    final data = Map<String, dynamic>.from(res['data'] as Map);
-    final rawItems = (data['items'] as List)
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .toList();
-    return (
-      unreadCount: (data['unread_count'] as int?) ?? 0,
-      items: rawItems.map(NotifikasiItem.fromJson).toList(),
-    );
-  }
-
-  Future<void> bacaNotifikasi(int notifikasiId) async {
-    await _api.request('PATCH', '/notifikasi/$notifikasiId/baca');
-  }
-
-  Future<void> bacaSemuaNotifikasi() async {
-    await _api.request('PATCH', '/notifikasi/baca-semua');
   }
 }
