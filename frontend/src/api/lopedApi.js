@@ -88,6 +88,29 @@ export const lopedApi = {
     return res.data ?? [];
   },
 
+  async getCompetitionParticipants(lombaId) {
+    const res = await apiRequest(`/lomba/${lombaId}/pendaftaran`);
+    return res.data ?? [];
+  },
+
+  async uploadParticipantCertificate(pendaftaranId, { file = null, url = '' } = {}) {
+    if (file) {
+      const formData = new FormData();
+      formData.append('sertifikat', file);
+      const res = await apiRequest(`/pendaftaran/${pendaftaranId}/sertifikat`, {
+        method: 'POST',
+        body: formData,
+      });
+      return res.data;
+    }
+
+    const res = await apiRequest(`/pendaftaran/${pendaftaranId}/sertifikat`, {
+      method: 'POST',
+      body: { sertifikat_url: url.trim() },
+    });
+    return res.data;
+  },
+
   async cancelRegistration(pendaftaranId) {
     const res = await apiRequest(`/pendaftaran/${pendaftaranId}`, {
       method: 'DELETE',
@@ -109,7 +132,7 @@ export const lopedApi = {
           ? res.unread_count
           : typeof rawData?.unread_count === 'number'
             ? rawData.unread_count
-            : items.filter((n) => !n.is_read && !n.dibaca_pada).length;
+            : items.filter((n) => !n.sudah_dibaca && !n.is_read && !n.dibaca_pada).length;
 
       return { items, unreadCount, supported: true };
     } catch (err) {

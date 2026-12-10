@@ -97,10 +97,12 @@ export default function Navbar() {
   };
 
   const handleNotificationClick = async (item) => {
-    const isUnread = !item.is_read && !item.dibaca_pada;
+    const isUnread = !item.sudah_dibaca && !item.is_read && !item.dibaca_pada;
     if (isUnread) {
       setNotifications((prev) =>
-        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)),
+        prev.map((n) =>
+          n.id === item.id ? { ...n, sudah_dibaca: true, is_read: true } : n,
+        ),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
       try {
@@ -112,11 +114,15 @@ export default function Navbar() {
     setNotifOpen(false);
     if (item.lomba_id) {
       navigate(`/competitions/${item.lomba_id}`);
+    } else if (item.tipe === 'sertifikat') {
+      navigate('/history');
     }
   };
 
   const handleMarkAllRead = async () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setNotifications((prev) =>
+      prev.map((n) => ({ ...n, sudah_dibaca: true, is_read: true })),
+    );
     setUnreadCount(0);
     try {
       await lopedApi.markAllNotificationsRead();
@@ -266,7 +272,10 @@ export default function Navbar() {
                       ) : (
                         <ul className="divide-y divide-black/5 dark:divide-white/10">
                           {notifications.map((item) => {
-                            const unread = !item.is_read && !item.dibaca_pada;
+                            const unread =
+                              !item.sudah_dibaca &&
+                              !item.is_read &&
+                              !item.dibaca_pada;
                             return (
                               <li key={item.id}>
                                 <button
@@ -291,9 +300,11 @@ export default function Navbar() {
                                       {item.pesan}
                                     </p>
                                   )}
-                                  {item.created_at && (
+                                  {(item.created_at || item.tanggal) && (
                                     <p className="mt-1 text-[11px] text-[#777777] dark:text-[#9ca3af]">
-                                      {formatDateDisplay(item.created_at)}
+                                      {item.created_at
+                                        ? formatDateDisplay(item.created_at)
+                                        : item.tanggal}
                                     </p>
                                   )}
                                 </button>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Award, ExternalLink } from 'lucide-react';
 import AuthPromptBanner from '../components/AuthPromptBanner';
 import CompetitionCard from '../components/CompetitionCard';
 import { LoadingGrid } from '../components/LoadingGrid';
@@ -126,8 +127,8 @@ export default function HistoryPage() {
                       />
                     )}
 
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs text-[#4f4f4f] dark:border-white/10 dark:text-[#b0b5bf]">
-                      <div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs text-[#4f4f4f] dark:border-white/10 dark:text-[#b0b5bf]">
+                      <div className="min-w-0">
                         <p>Daftar: {formatDateDisplay(reg.tanggal_daftar)}</p>
                         {reg.catatan && (
                           <p className="mt-0.5 line-clamp-1 italic">
@@ -136,18 +137,33 @@ export default function HistoryPage() {
                         )}
                       </div>
 
-                      {cancellable && (
-                        <button
-                          type="button"
-                          disabled={cancellingId === reg.id}
-                          onClick={() => handleCancel(reg)}
-                          className="shrink-0 cursor-pointer rounded-full border border-red-300 px-3.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
-                        >
-                          {cancellingId === reg.id
-                            ? 'Membatalkan...'
-                            : 'Batalkan'}
-                        </button>
-                      )}
+                      <div className="flex shrink-0 items-center gap-2">
+                        {reg.sertifikat && (
+                          <a
+                            href={reg.sertifikat}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#fab34a] px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-[#e59d32]"
+                          >
+                            <Award size={13} />
+                            <span>Sertifikat</span>
+                            <ExternalLink size={11} />
+                          </a>
+                        )}
+
+                        {cancellable && (
+                          <button
+                            type="button"
+                            disabled={cancellingId === reg.id}
+                            onClick={() => handleCancel(reg)}
+                            className="cursor-pointer rounded-full border border-red-300 px-3.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
+                          >
+                            {cancellingId === reg.id
+                              ? 'Membatalkan...'
+                              : 'Batalkan'}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );

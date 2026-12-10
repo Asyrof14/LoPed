@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Edit3, Trash2, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  Award,
+  Edit3,
+  ExternalLink,
+  Link2,
+  Trash2,
+  Upload,
+  Users,
+} from 'lucide-react';
 import AuthPromptBanner from '../components/AuthPromptBanner';
 import { useAuth } from '../context/AuthContext';
 import { lopedApi } from '../api/lopedApi';
@@ -17,7 +26,7 @@ export default function CompetitionDetailPage() {
 
   const [lomba, setLomba] = useState(null);
   const [registrations, setRegistrations] = useState([]);
-  const [isRegistered, setIsRegistered] = useState(false);
+  const [myRegistration, setMyRegistration] = useState(null);
   const [catatan, setCatatan] = useState('');
 
   const [loading, setLoading] = useState(true);
@@ -25,6 +34,10 @@ export default function CompetitionDetailPage() {
   const [actionMsg, setActionMsg] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const [uploadingCertId, setUploadingCertId] = useState(null);
+  const [urlInputId, setUrlInputId] = useState(null);
+  const [certUrlDraft, setCertUrlDraft] = useState('');
 
   const fetchDetail = useCallback(async () => {
     if (!isAuthenticated || !id) return;
@@ -34,12 +47,22 @@ export default function CompetitionDetailPage() {
       const detail = await lopedApi.getCompetition(id);
       setLomba(detail);
 
-      const regs = await lopedApi.getRegistrations({ lomba_id: id });
-      setRegistrations(regs);
-      const activeReg = regs.some(
-        (r) => r.peserta?.id === user?.id && r.status === 'terdaftar',
-      );
-      setIsRegistered(activeReg);
+      const ownerCheck =
+        detail.pemosting?.id != null && detail.pemosting.id === user?.id;
+
+      if (ownerCheck) {
+        const participants = await lopedApi.getCompetitionParticipants(id);
+        setRegistrations(participants);
+        setMyRegistration(null);
+      } else {
+        const regs = await lopedApi.getRegistrations({ lomba_id: id });
+        setRegistrations(regs);
+        const mine =
+          regs.find(
+            (r) => r.peserta?.id === user?.id && r.status === 'terdaftar',
+          ) || null;
+        setMyRegistration(mine);
+      }
     } catch (err) {
       setError(err.message || 'Gagal memuat detail lomba.');
     } finally {
@@ -75,7 +98,9 @@ export default function CompetitionDetailPage() {
     try {
       const updated = await lopedApi.curateCompetition(id, newStatus);
       setLomba(updated);
-      setActionMsg(`Status lomba diubah menjadi "${getStatusLabel(newStatus)}".`);
+      setActionMsg(
+        `Status lomba diubah menjadi "${getStatusLabel(newStatus)}".`,
+      );
     } catch (err) {
       setActionError(err.message || 'Gagal memperbarui status lomba.');
     } finally {
@@ -95,6 +120,65 @@ export default function CompetitionDetailPage() {
     } catch (err) {
       setActionError(err.message || 'Gagal menghapus lomba.');
       setSubmitting(false);
+    }
+  };
+
+  const handleCertificateFile = async (reg, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingCertId(reg.id);
+    setActionError(null);
+    setActionMsg(null);
+    try {
+      const updated = await lopedApi.uploadParticipantCertificate(reg.id, {
+        file,
+      });
+      setRegistrations((prev) =>
+        prev.map((item) => (item.id === reg.id ? updated : item)),
+      );
+      setActionMsg(
+        `Sertifikat untuk ${reg.peserta?.nama || 'peserta'} berhasil diunggah & notifikasi terkirim.`,
+      );
+    } catch (err) {
+      setActionError(
+        err.fieldErrors?.sertifikat ||
+          err.message ||
+          'Gagal mengunggah sertifikat.',
+      );
+    } finally {
+      setUploadingCertId(null);
+    }
+  };
+
+  const handleCertificateUrlSubmit = async (reg) => {
+    const trimmed = certUrlDraft.trim();
+    if (!trimmed) return;
+
+    setUploadingCertId(reg.id);
+    setActionError(null);
+    setActionMsg(null);
+    try {
+      const updated = await lopedApi.uploadParticipantCertificate(reg.id, {
+        url: trimmed,
+      });
+      setRegistrations((prev) =>
+        prev.map((item) => (item.id === reg.id ? updated : item)),
+      );
+      setUrlInputId(null);
+      setCertUrlDraft('');
+      setActionMsg(
+        `Sertifikat untuk ${reg.peserta?.nama || 'peserta'} berhasil dikirim & notifikasi terkirim.`,
+      );
+    } catch (err) {
+      setActionError(
+        err.fieldErrors?.sertifikat_url ||
+          err.message ||
+          'Gagal mengirim URL sertifikat.',
+      );
+    } finally {
+      setUploadingCertId(null);
     }
   };
 
@@ -144,6 +228,7 @@ export default function CompetitionDetailPage() {
   }
 
   const isOwner = lomba.pemosting?.id != null && lomba.pemosting.id === user?.id;
+  const isRegistered = Boolean(myRegistration);
   const isFull = lomba.sisa_kuota != null && lomba.sisa_kuota <= 0;
   const isClosed =
     lomba.status !== 'terbit' || isCompetitionOutsideSchedule(lomba);
@@ -347,90 +432,198 @@ export default function CompetitionDetailPage() {
 
                 {registrations.length === 0 ? (
                   <p className="mt-3 text-xs text-[#777777] dark:text-[#9ca3af]">
-                    Belum ada peserta yang mendaftar.
+                    Belum ada peserta aktif yang mendaftar.
                   </p>
                 ) : (
-                  <ul className="mt-3 max-h-64 space-y-2.5 overflow-y-auto pr-1">
-                    {registrations.map((reg) => (
-                      <li
-                        key={reg.id}
-                        className="rounded-2xl bg-[#ebebeb]/70 px-3.5 py-2.5 text-xs dark:bg-[#272a30]"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-black dark:text-white">
-                            {reg.peserta?.nama || 'Peserta'}
-                          </span>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                              reg.status === 'terdaftar'
-                                ? 'bg-[#fab34a]/30 text-black dark:bg-[#fab34a] dark:text-black'
-                                : 'bg-black/10 text-[#4f4f4f] dark:bg-white/10 dark:text-[#b0b5bf]'
-                            }`}
-                          >
-                            {reg.status}
-                          </span>
-                        </div>
-                        {reg.peserta?.email && (
-                          <p className="mt-0.5 text-[#4f4f4f] dark:text-[#b0b5bf]">
-                            {reg.peserta.email}
-                          </p>
-                        )}
-                        {reg.catatan && (
-                          <p className="mt-1 italic text-[#4f4f4f] dark:text-[#b0b5bf]">
-                            &ldquo;{reg.catatan}&rdquo;
-                          </p>
-                        )}
-                      </li>
-                    ))}
+                  <ul className="mt-3 max-h-96 space-y-3 overflow-y-auto pr-1">
+                    {registrations.map((reg) => {
+                      const isUploading = uploadingCertId === reg.id;
+                      const showUrlForm = urlInputId === reg.id;
+
+                      return (
+                        <li
+                          key={reg.id}
+                          className="rounded-2xl bg-[#ebebeb]/70 p-3.5 text-xs dark:bg-[#272a30]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-black dark:text-white">
+                              {reg.peserta?.nama || 'Peserta'}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                reg.status === 'terdaftar'
+                                  ? 'bg-[#fab34a]/30 text-black dark:bg-[#fab34a] dark:text-black'
+                                  : 'bg-black/10 text-[#4f4f4f] dark:bg-white/10 dark:text-[#b0b5bf]'
+                              }`}
+                            >
+                              {reg.status}
+                            </span>
+                          </div>
+                          {reg.peserta?.email && (
+                            <p className="mt-0.5 text-[#4f4f4f] dark:text-[#b0b5bf]">
+                              {reg.peserta.email}
+                            </p>
+                          )}
+                          {reg.catatan && (
+                            <p className="mt-1 italic text-[#4f4f4f] dark:text-[#b0b5bf]">
+                              &ldquo;{reg.catatan}&rdquo;
+                            </p>
+                          )}
+
+                          {reg.status === 'terdaftar' && (
+                            <div className="mt-3 space-y-2 border-t border-black/10 pt-2.5 dark:border-white/10">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#fab34a] px-3 py-1.5 text-[11px] font-semibold text-black transition hover:bg-[#e59d32]">
+                                  <Upload size={12} />
+                                  <span>
+                                    {isUploading
+                                      ? 'Mengunggah...'
+                                      : reg.sertifikat
+                                        ? 'Ganti Sertifikat'
+                                        : 'Upload Sertifikat'}
+                                  </span>
+                                  <input
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png,.webp"
+                                    disabled={isUploading}
+                                    onChange={(e) =>
+                                      handleCertificateFile(reg, e)
+                                    }
+                                    className="hidden"
+                                  />
+                                </label>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUrlInputId(
+                                      showUrlForm ? null : reg.id,
+                                    );
+                                    setCertUrlDraft(reg.sertifikat || '');
+                                  }}
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-medium text-black transition hover:bg-black/5 dark:bg-[#1b1d21] dark:text-white dark:hover:bg-white/10"
+                                >
+                                  <Link2 size={12} />
+                                  <span>URL</span>
+                                </button>
+
+                                {reg.sertifikat && (
+                                  <a
+                                    href={reg.sertifikat}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-black underline dark:text-[#fab34a]"
+                                  >
+                                    <Award size={12} />
+                                    <span>Lihat</span>
+                                    <ExternalLink size={10} />
+                                  </a>
+                                )}
+                              </div>
+
+                              {showUrlForm && (
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="url"
+                                    value={certUrlDraft}
+                                    onChange={(e) =>
+                                      setCertUrlDraft(e.target.value)
+                                    }
+                                    placeholder="https://..."
+                                    className="min-w-0 flex-1 rounded-full border border-black/20 bg-white px-3 py-1.5 text-[11px] text-black focus:border-[#fab34a] focus:outline-none dark:border-white/20 dark:bg-[#111214] dark:text-white"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      isUploading || !certUrlDraft.trim()
+                                    }
+                                    onClick={() =>
+                                      handleCertificateUrlSubmit(reg)
+                                    }
+                                    className="cursor-pointer rounded-full bg-black px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-40 dark:bg-[#fab34a] dark:text-black"
+                                  >
+                                    Kirim
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
             </div>
           ) : (
-            <form
-              onSubmit={handleRegister}
-              className="space-y-4 rounded-3xl border border-black/15 bg-white p-6 dark:border-white/15 dark:bg-[#1b1d21]"
-            >
-              <h2 className="font-display text-xl font-semibold text-black dark:text-white">
-                Pendaftaran Peserta
-              </h2>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-black dark:text-white">
-                  Catatan (opsional)
-                </label>
-                <textarea
-                  rows={3}
-                  maxLength={500}
-                  disabled={!canRegister || submitting}
-                  value={catatan}
-                  onChange={(e) => setCatatan(e.target.value)}
-                  placeholder="Misal: nama tim, link portofolio, atau catatan singkat..."
-                  className="w-full rounded-2xl border border-black/30 bg-white px-4 py-3 text-sm text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none disabled:bg-[#ebebeb]/60 dark:border-white/25 dark:bg-[#111214] dark:text-white dark:placeholder:text-[#9ca3af] dark:disabled:bg-[#272a30]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={!canRegister || submitting}
-                className="w-full cursor-pointer rounded-full bg-[#fab34a] py-3.5 text-base font-semibold text-black transition hover:bg-[#e59d32] disabled:cursor-not-allowed disabled:bg-[#d9d9d9] disabled:text-[#4f4f4f] dark:disabled:bg-[#2f333b] dark:disabled:text-[#9ca3af]"
-              >
-                {submitting ? 'Memproses...' : registerLabel}
-              </button>
-
-              {isRegistered && (
-                <p className="text-center text-xs text-[#4f4f4f] dark:text-[#b0b5bf]">
-                  Cek atau batalkan pendaftaranmu di halaman{' '}
-                  <Link
-                    to="/history"
-                    className="font-semibold text-black underline dark:text-white"
+            <div className="space-y-4">
+              {myRegistration?.sertifikat && (
+                <div className="rounded-3xl border border-[#fab34a] bg-[#fab34a]/15 p-5 dark:bg-[#fab34a]/10">
+                  <div className="flex items-center gap-2 font-display text-base font-semibold text-black dark:text-white">
+                    <Award size={18} className="text-[#fab34a]" />
+                    <span>Sertifikat Tersedia</span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#4f4f4f] dark:text-[#b0b5bf]">
+                    Penyelenggara telah mengirimkan sertifikat untuk
+                    partisipasimu.
+                  </p>
+                  <a
+                    href={myRegistration.sertifikat}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#fab34a] py-2.5 text-sm font-semibold text-black transition hover:bg-[#e59d32]"
                   >
-                    History
-                  </Link>
-                  .
-                </p>
+                    <span>Lihat / Unduh Sertifikat</span>
+                    <ExternalLink size={14} />
+                  </a>
+                </div>
               )}
-            </form>
+
+              <form
+                onSubmit={handleRegister}
+                className="space-y-4 rounded-3xl border border-black/15 bg-white p-6 dark:border-white/15 dark:bg-[#1b1d21]"
+              >
+                <h2 className="font-display text-xl font-semibold text-black dark:text-white">
+                  Pendaftaran Peserta
+                </h2>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-black dark:text-white">
+                    Catatan (opsional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    disabled={!canRegister || submitting}
+                    value={catatan}
+                    onChange={(e) => setCatatan(e.target.value)}
+                    placeholder="Misal: nama tim, link portofolio, atau catatan singkat..."
+                    className="w-full rounded-2xl border border-black/30 bg-white px-4 py-3 text-sm text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none disabled:bg-[#ebebeb]/60 dark:border-white/25 dark:bg-[#111214] dark:text-white dark:placeholder:text-[#9ca3af] dark:disabled:bg-[#272a30]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!canRegister || submitting}
+                  className="w-full cursor-pointer rounded-full bg-[#fab34a] py-3.5 text-base font-semibold text-black transition hover:bg-[#e59d32] disabled:cursor-not-allowed disabled:bg-[#d9d9d9] disabled:text-[#4f4f4f] dark:disabled:bg-[#2f333b] dark:disabled:text-[#9ca3af]"
+                >
+                  {submitting ? 'Memproses...' : registerLabel}
+                </button>
+
+                {isRegistered && (
+                  <p className="text-center text-xs text-[#4f4f4f] dark:text-[#b0b5bf]">
+                    Cek atau batalkan pendaftaranmu di halaman{' '}
+                    <Link
+                      to="/history"
+                      className="font-semibold text-black underline dark:text-white"
+                    >
+                      History
+                    </Link>
+                    .
+                  </p>
+                )}
+              </form>
+            </div>
           )}
         </aside>
       </div>
