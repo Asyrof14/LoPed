@@ -19,37 +19,6 @@ class PendaftaranTab extends StatelessWidget {
     return !DateTime.now().isAfter(tutup);
   }
 
-  void _previewSertifikat(BuildContext context, Pendaftaran p) {
-    final url = p.sertifikatUrl;
-    if (url == null) return;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Sertifikat — ${p.lomba.judul}'),
-        content: SizedBox(
-          width: 420,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.network(
-              url,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Padding(
-                padding: const EdgeInsets.all(16),
-                child: SelectableText('Berkas sertifikat:\n$url'),
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _konfirmasiBatal(
     BuildContext context,
     PendaftaranListState st,
@@ -121,19 +90,10 @@ class PendaftaranTab extends StatelessWidget {
                   isThreeLine: true,
                   subtitle: Text(
                       'oleh ${p.lomba.pemostingNama ?? p.lomba.penyelenggara}\n'
-                      'Daftar $tgl, lomba tutup ${p.lomba.tanggalTutup}'
-                      '${p.sertifikatUrl != null ? '\nSertifikat sudah diunggah penyelenggara' : ''}'),
+                      'Daftar $tgl, lomba tutup ${p.lomba.tanggalTutup}'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (p.sertifikatUrl != null) ...[
-                        IconButton(
-                          tooltip: 'Lihat Sertifikat',
-                          icon: Icon(Icons.workspace_premium_outlined,
-                              color: Colors.teal.shade700),
-                          onPressed: () => _previewSertifikat(context, p),
-                        ),
-                      ],
                       Chip(label: Text(p.aktif ? 'Terdaftar' : 'Dibatalkan')),
                       if (bisaBatal) ...[
                         const SizedBox(width: 8),

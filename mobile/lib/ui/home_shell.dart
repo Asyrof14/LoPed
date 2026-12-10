@@ -4,12 +4,10 @@ import '../models/lomba.dart';
 import '../models/ui_state.dart';
 import '../state/auth_state.dart';
 import '../state/lomba_list_state.dart';
-import '../state/notifikasi_state.dart';
 import '../state/pendaftaran_list_state.dart';
 import '../state/sync_state.dart';
 import 'lomba_form_page.dart';
 import 'lomba_tab.dart';
-import 'notifikasi_popover.dart';
 import 'pendaftaran_tab.dart';
 
 /// Tiga tab dengan fungsi berbeda:
@@ -31,7 +29,6 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.read<PendaftaranListState>().load();
-      context.read<NotifikasiState>().load();
       await context.read<LombaListState>().load();
       if (mounted) context.read<SyncState>().syncNow();
     });
@@ -41,7 +38,6 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final list = context.watch<LombaListState>();
     final sync = context.watch<SyncState>();
-    final notif = context.watch<NotifikasiState>();
     final s = list.state;
     final offline = s is UiData<List<Lomba>> && s.fromCache;
 
@@ -49,15 +45,6 @@ class _HomeShellState extends State<HomeShell> {
       appBar: AppBar(
         title: Text(_titles[_tab]),
         actions: [
-          IconButton(
-            tooltip: 'Notifikasi',
-            icon: Badge.count(
-              count: notif.unreadCount,
-              isLabelVisible: notif.unreadCount > 0,
-              child: const Icon(Icons.notifications_outlined),
-            ),
-            onPressed: () => showNotifikasiPopover(context),
-          ),
           IconButton(
             tooltip: 'Keluar',
             icon: const Icon(Icons.logout),
