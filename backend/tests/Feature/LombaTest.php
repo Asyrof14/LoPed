@@ -263,9 +263,9 @@ class LombaTest extends TestCase
 
         Sanctum::actingAs($user);
 
-        $posters = [
-            'https://res.cloudinary.com/demo/image/upload/poster-1.png',
-            'https://res.cloudinary.com/demo/image/upload/poster-2.png',
+        $posterUrls = [
+            'https://res.cloudinary.com/demo/image/upload/poster1.jpg',
+            'https://res.cloudinary.com/demo/image/upload/poster2.jpg',
         ];
 
         $response = $this->postJson('/api/v1/lomba', [
@@ -274,16 +274,15 @@ class LombaTest extends TestCase
             'kategori_id' => $kategori->id,
             'tanggal_buka' => now()->toDateString(),
             'tanggal_tutup' => now()->addDays(5)->toDateString(),
-            'gambar' => $posters,
+            'gambar' => $posterUrls,
         ]);
 
         $response->assertStatus(201)
             ->assertJsonPath('success', true)
-            ->assertJsonCount(2, 'data.gambar')
-            ->assertJsonPath('data.gambar', $posters);
+            ->assertJsonPath('data.gambar', $posterUrls);
 
         $lomba = Lomba::firstOrFail();
-        $this->assertSame($posters, $lomba->gambar);
+        $this->assertSame($posterUrls, $lomba->gambar);
 
         $this->deleteJson('/api/v1/lomba/' . $lomba->id)->assertStatus(200);
         $this->assertDatabaseMissing('lomba', ['id' => $lomba->id]);

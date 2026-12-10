@@ -16,12 +16,16 @@ class PendaftaranResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $sertifikatUrl = $this->resolveSertifikatUrl();
+
         return [
             'id' => $this->id,
             'status' => $this->status,
             'catatan' => $this->catatan,
-            'sertifikat' => $this->resolveSertifikatUrl(),
+            'sertifikat_url' => $sertifikatUrl,
+            'sertifikat' => $sertifikatUrl,
             'tanggal_daftar' => $this->created_at?->toISOString(),
+            'user' => new UserResource($this->whenLoaded('user')),
             'peserta' => new UserResource($this->whenLoaded('user')),
             'lomba' => new LombaResource($this->whenLoaded('lomba')),
         ];
@@ -29,14 +33,14 @@ class PendaftaranResource extends JsonResource
 
     private function resolveSertifikatUrl(): ?string
     {
-        if (! $this->sertifikat) {
+        if (! $this->sertifikat_url) {
             return null;
         }
 
-        if (str_starts_with($this->sertifikat, 'http://') || str_starts_with($this->sertifikat, 'https://')) {
-            return $this->sertifikat;
+        if (str_starts_with($this->sertifikat_url, 'http://') || str_starts_with($this->sertifikat_url, 'https://')) {
+            return $this->sertifikat_url;
         }
 
-        return url(Storage::url($this->sertifikat));
+        return url(Storage::url($this->sertifikat_url));
     }
 }

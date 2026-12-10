@@ -30,7 +30,7 @@ class Pendaftaran extends Model
         'lomba_id',
         'status',
         'catatan',
-        'sertifikat',
+        'sertifikat_url',
     ];
 
     public function user(): BelongsTo

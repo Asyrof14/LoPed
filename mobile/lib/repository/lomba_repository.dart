@@ -20,7 +20,7 @@ class LombaRepository extends ChangeNotifier {
   final LocalStore _store;
   final _uuid = const Uuid();
 
-  List<Map<String, dynamic>> _queue = [];
+  List _queue = [];
   Set<int> _registered = {};
   bool _syncing = false;
 
@@ -139,6 +139,13 @@ class LombaRepository extends ChangeNotifier {
         'Buat lomba "${body['judul'] ?? ''}"',
       );
 
+  Future<WriteOutcome> editLomba(int id, Map<String, dynamic> body) => _write(
+        '/lomba/$id',
+        body,
+        'Edit lomba "${body['judul'] ?? ''}"',
+        method: 'PUT',
+      );
+
   Future<WriteOutcome> daftar(int lombaId, String? catatan) async {
     try {
       final o = await _write(
@@ -154,10 +161,47 @@ class LombaRepository extends ChangeNotifier {
     }
   }
 
+  Future<void> batalkanPendaftaran(int pendaftaranId, int lombaId) async {
+    await _api.request('DELETE', '/pendaftaran/$pendaftaranId');
+    _registered.remove(lombaId);
+    await _store.setJson('registered', _registered.toList());
+    notifyListeners();
+  }
+
+  /// Daftar peserta terdaftar pada suatu lomba (khusus pemilik lomba).
+  Future<List<Pendaftaran>> pesertaLomba(int lombaId) async {
+    final res = await _api.request('GET', '/lomba/$lombaId/pendaftaran');
+    final dataField = res['data'];
+    final listRaw = dataField is List
+        ? dataField
+        : (dataField is Map && dataField['data'] is List
+            ? dataField['data'] as List
+            : <dynamic>[]);
+
+    return listRaw
+        .map((e) => Pendaftaran.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+
+  /// Simpan URL sertifikat hasil upload Cloudinary untuk peserta tertentu.
+  Future<void> kirimSertifikat(int pendaftaranId, String sertifikatUrl) async {
+    await _api.request(
+      'POST',
+      '/pendaftaran/$pendaftaranId/sertifikat',
+      body: {'sertifikat_url': sertifikatUrl},
+    );
+  }
+
   Future<WriteOutcome> _write(
-      String path, Map<String, dynamic> body, String label) async {
-    // Kunci dibuat SEKALI per operasi; dipakai ulang saat dikirim dari antrean.
-    final item = {'key': _uuid.v4(), 'path': path, 'body': body, 'label': label};
+      String path, Map<String, dynamic> body, String label,
+      {String method = 'POST'}) async {
+    final item = {
+      'key': _uuid.v4(),
+      'method': method,
+      'path': path,
+      'body': body,
+      'label': label,
+    };
     try {
       await _send(item);
       return WriteOutcome.done;
@@ -171,7 +215,7 @@ class LombaRepository extends ChangeNotifier {
   }
 
   Future<void> _send(Map<String, dynamic> item) => _api.request(
-        'POST',
+        (item['method'] as String?) ?? 'POST',
         item['path'] as String,
         body: item['body'],
         headers: {'Idempotency-Key': item['key'] as String},
@@ -191,9 +235,9 @@ class LombaRepository extends ChangeNotifier {
           ok++;
           await _markRegisteredFromPath(path);
         } on ApiException catch (e) {
-          if (e.isNetwork || e.status == 401) break; // coba lagi nanti
+          if (e.isNetwork || e.status == 401) break;
           if (e.code == 'PENDAFTARAN_GANDA') {
-            ok++; // sudah terdaftar = tujuan tercapai
+            ok++;
             await _markRegisteredFromPath(path);
           } else {
             errors.add('${item['label']}: ${e.message}');
@@ -218,14 +262,6 @@ class LombaRepository extends ChangeNotifier {
 
   Future<void> _markRegistered(int id) async {
     _registered.add(id);
-    await _store.setJson('registered', _registered.toList());
-    notifyListeners();
-  }
-
-  // Tambahkan method ini di dalam class LombaRepository (di bawah method daftar)
-  Future<void> batalkanPendaftaran(int pendaftaranId, int lombaId) async {
-    await _api.request('DELETE', '/pendaftaran/$pendaftaranId');
-    _registered.remove(lombaId);
     await _store.setJson('registered', _registered.toList());
     notifyListeners();
   }

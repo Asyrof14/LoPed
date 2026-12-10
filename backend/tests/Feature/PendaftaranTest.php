@@ -225,7 +225,10 @@ class PendaftaranTest extends TestCase
             ->assertStatus(200)
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.id', $peserta1->id)
-            ->assertJsonPath('data.1.id', $peserta2->id);
+            ->assertJsonPath('data.0.user.id', $peserta1->user_id)
+            ->assertJsonPath('data.0.peserta.id', $peserta1->user_id)
+            ->assertJsonPath('data.1.id', $peserta2->id)
+            ->assertJsonPath('data.1.user.id', $peserta2->user_id);
     }
 
     public function test_pembuat_lomba_dapat_mengunggah_sertifikat_peserta(): void
@@ -255,8 +258,39 @@ class PendaftaranTest extends TestCase
             ->assertJsonPath('success', true);
 
         $pendaftaran->refresh();
-        $this->assertNotNull($pendaftaran->sertifikat);
-        Storage::disk('public')->assertExists($pendaftaran->sertifikat);
+        $this->assertNotNull($pendaftaran->sertifikat_url);
+        Storage::disk('public')->assertExists($pendaftaran->sertifikat_url);
+        $this->assertStringContainsString('/storage/', (string) $response->json('data.sertifikat_url'));
         $this->assertStringContainsString('/storage/', (string) $response->json('data.sertifikat'));
+    }
+
+    public function test_pembuat_lomba_dapat_mengirim_sertifikat_url_dan_validasi_422(): void
+    {
+        $pembuat = User::factory()->create();
+        $lomba = Lomba::factory()->terbit()->create(['user_id' => $pembuat->id]);
+        $pendaftaran = Pendaftaran::factory()->create(['lomba_id' => $lomba->id]);
+
+        Sanctum::actingAs($pembuat);
+
+        $this->postJson('/api/v1/pendaftaran/' . $pendaftaran->id . '/sertifikat', [
+            'sertifikat_url' => 'bukan-url',
+        ])->assertStatus(422)
+            ->assertJsonPath('code', 'VALIDATION_ERROR')
+            ->assertJsonStructure(['errors' => ['sertifikat_url']]);
+
+        $url = 'https://res.cloudinary.com/demo/image/upload/sertif.pdf';
+
+        $this->postJson('/api/v1/pendaftaran/' . $pendaftaran->id . '/sertifikat', [
+            'sertifikat_url' => $url,
+        ])->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.sertifikat_url', $url)
+            ->assertJsonPath('data.sertifikat', $url)
+            ->assertJsonPath('data.user.id', $pendaftaran->user_id);
+
+        $this->assertDatabaseHas('pendaftaran', [
+            'id' => $pendaftaran->id,
+            'sertifikat_url' => $url,
+        ]);
     }
 }

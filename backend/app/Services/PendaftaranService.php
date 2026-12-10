@@ -153,12 +153,12 @@ class PendaftaranService
 
             $storedValue = $sertifikatUrl;
             if ($file !== null) {
-                $this->deleteLocalCertificate($locked->sertifikat);
+                $this->deleteLocalCertificate($locked->sertifikat_url);
                 $storedValue = $file->store('sertifikat', 'public');
             }
 
             $locked->update([
-                'sertifikat' => $storedValue,
+                'sertifikat_url' => $storedValue,
             ]);
 
             $locked->loadMissing('lomba.pemosting');

@@ -2,18 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/lomba.dart';
 import '../models/ui_state.dart';
-import '../state/auth_state.dart';
 import '../state/lomba_list_state.dart';
 import '../state/pendaftaran_list_state.dart';
 import '../state/sync_state.dart';
-import 'lomba_form_page.dart';
 import 'lomba_tab.dart';
+import 'loped_widgets.dart';
 import 'pendaftaran_tab.dart';
 
-/// Tiga tab dengan fungsi berbeda:
-/// 0 Cari Lomba      = lomba orang lain, untuk didaftari
-/// 1 Lomba Saya      = lomba yang saya posting (sebagai penyelenggara)
-/// 2 Pendaftaran Saya = lomba yang saya ikuti
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
   @override
@@ -22,7 +17,6 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  static const _titles = ['Cari Lomba', 'Lomba Saya', 'Pendaftaran Saya'];
 
   @override
   void initState() {
@@ -42,63 +36,72 @@ class _HomeShellState extends State<HomeShell> {
     final offline = s is UiData<List<Lomba>> && s.fromCache;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_tab]),
-        actions: [
-          IconButton(
-            tooltip: 'Keluar',
-            icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthState>().logout(),
-          ),
-        ],
-      ),
-      floatingActionButton: _tab == 1
-          ? FloatingActionButton.extended(
-              icon: const Icon(Icons.add),
-              label: const Text('Buat lomba'),
-              onPressed: () async {
-                final msg = await Navigator.push<String>(context,
-                    MaterialPageRoute(builder: (_) => const LombaFormPage()));
-                if (msg != null) showSnack(msg);
-                if (mounted) list.load(refresh: true);
-              },
-            )
-          : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.search), label: 'Cari Lomba'),
-          NavigationDestination(
-              icon: Icon(Icons.campaign_outlined), label: 'Lomba Saya'),
-          NavigationDestination(
-              icon: Icon(Icons.how_to_reg_outlined), label: 'Pendaftaran'),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (offline)
-            const _Banner('Mode offline: menampilkan data tersimpan.', Colors.orange),
-          if (sync.pending > 0)
-            _Banner(
-              '${sync.pending} operasi menunggu sinkron',
-              Colors.blue,
-              action: sync.syncing
-                  ? const SizedBox(
-                      height: 16, width: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : TextButton(
-                      onPressed: sync.syncNow, child: const Text('Sinkronkan')),
+      backgroundColor: Colors.white,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFFE0E0E0),
+          border: Border(top: BorderSide(color: Color(0xFFD0D0D0), width: 0.5)),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _tab,
+          onTap: (i) => setState(() => _tab = i),
+          backgroundColor: const Color(0xFFE0E0E0),
+          elevation: 0,
+          selectedItemColor: Colors.black,
+          unselectedItemColor: Colors.black54,
+          selectedFontSize: 11,
+          unselectedFontSize: 11,
+          type: BottomNavigationBarType.fixed,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.explore_outlined),
+              activeIcon: Icon(Icons.explore),
+              label: 'Explore',
             ),
-          Expanded(
-            child: switch (_tab) {
-              0 => const LombaTab(mode: LombaMode.cari),
-              1 => const LombaTab(mode: LombaMode.saya),
-              _ => const PendaftaranTab(),
-            },
-          ),
-        ],
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person),
+              label: 'My Competition',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.history),
+              activeIcon: Icon(Icons.history),
+              label: 'History',
+            ),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            LopedTopBar(
+              onSelectMyCompetition: () => setState(() => _tab = 1),
+            ),
+            if (offline)
+              const _Banner(
+                  'Mode offline: menampilkan data tersimpan.', Colors.orange),
+            if (sync.pending > 0)
+              _Banner(
+                '${sync.pending} operasi menunggu sinkron',
+                Colors.blue,
+                action: sync.syncing
+                    ? const SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : TextButton(
+                        onPressed: sync.syncNow,
+                        child: const Text('Sinkronkan')),
+              ),
+            Expanded(
+              child: switch (_tab) {
+                0 => const LombaTab(mode: LombaMode.cari),
+                1 => const LombaTab(mode: LombaMode.saya),
+                _ => const PendaftaranTab(),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -113,10 +116,10 @@ class _Banner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         color: color.withValues(alpha: 0.15),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
         child: Row(
           children: [
-            Expanded(child: Text(text)),
+            Expanded(child: Text(text, style: const TextStyle(fontSize: 12))),
             if (action != null) action!,
           ],
         ),
