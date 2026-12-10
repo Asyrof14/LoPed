@@ -2,13 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  Award,
+  Download,
   Edit3,
   ExternalLink,
   Link2,
   Trash2,
   Upload,
-  Users,
 } from 'lucide-react';
 import AuthPromptBanner from '../components/AuthPromptBanner';
 import { useAuth } from '../context/AuthContext';
@@ -234,13 +233,15 @@ export default function CompetitionDetailPage() {
     lomba.status !== 'terbit' || isCompetitionOutsideSchedule(lomba);
   const canRegister = !isOwner && !isRegistered && !isFull && !isClosed;
 
-  let registerLabel = 'Daftar Lomba';
-  if (isRegistered) registerLabel = 'Sudah Terdaftar';
-  else if (isClosed) registerLabel = 'Pendaftaran Ditutup';
-  else if (isFull) registerLabel = 'Kuota Penuh';
+  let registerLabel = 'JOIN THIS COMPETITION';
+  if (isRegistered) registerLabel = 'ALREADY REGISTERED';
+  else if (isClosed) registerLabel = 'REGISTRATION CLOSED';
+  else if (isFull) registerLabel = 'QUOTA FULL';
 
   const gallery =
     Array.isArray(lomba.gambar) && lomba.gambar.length > 0 ? lomba.gambar : [];
+  const organizerName =
+    lomba.penyelenggara || lomba.pemosting?.nama || 'Admin';
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 pb-24 pt-8 sm:px-8 lg:px-12">
@@ -253,7 +254,7 @@ export default function CompetitionDetailPage() {
         </Link>
       </div>
 
-      {/* Poster Gallery */}
+      {/* Poster Gallery (matches Figma top 3-panel layout) */}
       {gallery.length > 0 ? (
         <div className="flex gap-5 overflow-x-auto pb-2">
           {gallery.map((src, idx) => (
@@ -281,337 +282,299 @@ export default function CompetitionDetailPage() {
         </div>
       )}
 
-      {/* Content */}
-      <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-12 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
-          <div>
-            <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Title</p>
-            <h1 className="mt-1 font-display text-3xl font-semibold text-black sm:text-4xl dark:text-white">
-              {lomba.judul}
-            </h1>
-            <p className="mt-2 text-sm text-[#4f4f4f] dark:text-[#b0b5bf]">
-              Penyelenggara:{' '}
-              <span className="font-medium text-black dark:text-white">
-                {lomba.penyelenggara || lomba.pemosting?.nama || '-'}
+      {/* Single-column Figma Detail Layout */}
+      <div className="mx-auto mt-10 max-w-4xl space-y-8">
+        {actionMsg && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+            {actionMsg}
+          </div>
+        )}
+        {actionError && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+            {actionError}
+          </div>
+        )}
+
+        {isOwner && (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/10 bg-[#ebebeb]/50 px-5 py-4 dark:border-white/10 dark:bg-[#1b1d21]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-medium text-[#777777] dark:text-[#9ca3af]">
+                Status:
               </span>
-              {lomba.pemosting?.nama &&
-                lomba.penyelenggara !== lomba.pemosting.nama && (
-                  <span> • Diposting oleh {lomba.pemosting.nama}</span>
-                )}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
-              Description
-            </p>
-            <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-black sm:text-xl dark:text-white/90">
-              {lomba.deskripsi}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div>
-              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
-                Category
-              </p>
-              <p className="mt-1 text-xl font-medium text-black dark:text-white">
-                {lomba.kategori?.nama || '-'}
-              </p>
+              {['draft', 'terbit', 'ditutup'].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  disabled={submitting || lomba.status === st}
+                  onClick={() => handleKurasi(st)}
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    lomba.status === st
+                      ? 'bg-black text-white dark:bg-[#fab34a] dark:text-black'
+                      : 'bg-white text-black hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white dark:hover:bg-[#333740]'
+                  } disabled:cursor-default`}
+                >
+                  {getStatusLabel(st)}
+                </button>
+              ))}
             </div>
 
-            <div>
-              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
-                Status
-              </p>
-              <span className="mt-1 inline-block rounded-full bg-[#ebebeb] px-4 py-1 text-base font-medium text-black dark:bg-[#272a30] dark:text-white">
-                {getStatusLabel(lomba.status)}
-              </span>
-            </div>
-
-            <div>
-              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Open</p>
-              <p className="mt-1 text-xl text-black dark:text-white">
-                {formatDateDisplay(lomba.tanggal_buka)}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
-                Close
-              </p>
-              <p className="mt-1 text-xl text-black dark:text-white">
-                {formatDateDisplay(lomba.tanggal_tutup)}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
-                Quota
-              </p>
-              <p className="mt-1 text-xl text-black dark:text-white">
-                {lomba.kuota == null
-                  ? 'Tanpa batas'
-                  : `${lomba.kuota} peserta (sisa ${lomba.sisa_kuota ?? lomba.kuota})`}
-              </p>
+            <div className="flex items-center gap-2">
+              <Link
+                to={`/competitions/${lomba.id}/edit`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#fab34a] px-4 py-2 text-xs font-semibold text-black transition hover:bg-[#e59d32]"
+              >
+                <Edit3 size={14} /> Edit
+              </Link>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleDelete}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 px-4 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
+              >
+                <Trash2 size={14} /> Delete
+              </button>
             </div>
           </div>
+        )}
+
+        <div>
+          <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Title</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-black sm:text-4xl dark:text-white">
+            {lomba.judul}
+          </h1>
+          <p className="mt-1.5 text-sm text-[#4f4f4f] dark:text-[#b0b5bf]">
+            Penyelenggara:{' '}
+            <span className="font-medium text-black dark:text-white">
+              {organizerName}
+            </span>
+          </p>
         </div>
 
-        {/* Action Sidebar */}
-        <aside className="space-y-6">
-          {actionMsg && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-              {actionMsg}
-            </div>
-          )}
-          {actionError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-              {actionError}
-            </div>
-          )}
+        <div>
+          <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
+            Description
+          </p>
+          <p className="mt-1.5 whitespace-pre-line text-lg leading-relaxed text-black sm:text-xl dark:text-white/90">
+            {lomba.deskripsi}
+          </p>
+        </div>
 
-          {isOwner ? (
-            <div className="space-y-5 rounded-3xl border border-black/15 bg-white p-6 dark:border-white/15 dark:bg-[#1b1d21]">
-              <div>
-                <h2 className="font-display text-xl font-semibold text-black dark:text-white">
-                  Kelola Lomba
-                </h2>
-                <p className="mt-1 text-xs text-[#777777] dark:text-[#9ca3af]">
-                  Kamu adalah penyelenggara lomba ini.
-                </p>
+        <div>
+          <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Category</p>
+          <p className="mt-1 text-xl font-normal text-black dark:text-white">
+            {lomba.kategori?.nama || '-'}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Open</p>
+          <p className="mt-1 text-xl text-black dark:text-white">
+            {formatDateDisplay(lomba.tanggal_buka)}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Close</p>
+          <p className="mt-1 text-xl text-black dark:text-white">
+            {formatDateDisplay(lomba.tanggal_tutup)}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Quota</p>
+          <p className="mt-1 text-xl text-black dark:text-white">
+            {lomba.kuota == null
+              ? 'Unlimited'
+              : `${lomba.kuota} peserta (sisa ${lomba.sisa_kuota ?? lomba.kuota})`}
+          </p>
+        </div>
+
+        {/* Figma "admin sertif" -> Participant section with Upload pill */}
+        {isOwner && (
+          <section className="pt-2">
+            <p className="mb-3 text-lg text-[#777777] dark:text-[#9ca3af]">
+              Participant ({registrations.length})
+            </p>
+
+            {registrations.length === 0 ? (
+              <div className="rounded-3xl border border-black/15 px-6 py-8 text-center text-sm text-[#777777] dark:border-white/15 dark:text-[#9ca3af]">
+                Belum ada peserta aktif yang mendaftar.
               </div>
+            ) : (
+              <div className="space-y-3">
+                {registrations.map((reg) => {
+                  const isUploading = uploadingCertId === reg.id;
+                  const showUrlForm = urlInputId === reg.id;
+                  const participantName = reg.peserta?.nama || 'Peserta';
+                  const participantInitial = participantName
+                    .charAt(0)
+                    .toUpperCase();
 
-              <div className="flex flex-col gap-2.5">
-                <Link
-                  to={`/competitions/${lomba.id}/edit`}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#fab34a] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#e59d32]"
-                >
-                  <Edit3 size={16} /> Edit Competition
-                </Link>
-
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={handleDelete}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
-                >
-                  <Trash2 size={16} /> Delete Competition
-                </button>
-              </div>
-
-              <div className="border-t border-black/10 pt-4 dark:border-white/10">
-                <p className="mb-2.5 text-sm font-medium text-black dark:text-white">
-                  Kurasi Status
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {['draft', 'terbit', 'ditutup'].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      disabled={submitting || lomba.status === st}
-                      onClick={() => handleKurasi(st)}
-                      className={`cursor-pointer rounded-full px-3 py-2 text-xs font-semibold transition ${
-                        lomba.status === st
-                          ? 'bg-black text-white dark:bg-[#fab34a] dark:text-black'
-                          : 'bg-[#ebebeb] text-black hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white dark:hover:bg-[#333740]'
-                      } disabled:cursor-default`}
+                  return (
+                    <div
+                      key={reg.id}
+                      className="rounded-[28px] border border-black/30 bg-white px-5 py-3.5 transition dark:border-white/20 dark:bg-[#1b1d21]"
                     >
-                      {getStatusLabel(st)}
-                    </button>
-                  ))}
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex min-w-0 items-center gap-3.5">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#d9d9d9] text-sm font-semibold text-black dark:bg-[#2f333b] dark:text-white">
+                            {participantInitial}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-base font-medium text-black dark:text-white">
+                              {participantName}
+                            </p>
+                            <p className="truncate text-xs text-[#777777] dark:text-[#9ca3af]">
+                              {reg.peserta?.email}
+                              {reg.catatan ? ` • "${reg.catatan}"` : ''}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-sm text-[#777777] dark:text-[#9ca3af]">
+                            Sertificate:
+                          </span>
+
+                          {reg.sertifikat && (
+                            <a
+                              href={reg.sertifikat}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#fab34a]/20 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-[#fab34a]/35 dark:bg-[#fab34a] dark:text-black"
+                            >
+                              <span>Lihat</span>
+                              <ExternalLink size={12} />
+                            </a>
+                          )}
+
+                          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-black/30 bg-white px-4 py-1.5 text-sm font-medium text-black transition hover:bg-[#ebebeb] dark:border-white/25 dark:bg-[#272a30] dark:text-white dark:hover:bg-[#333740]">
+                            <Upload size={14} />
+                            <span>
+                              {isUploading
+                                ? 'Uploading...'
+                                : reg.sertifikat
+                                  ? 'Re-upload'
+                                  : 'Upload'}
+                            </span>
+                            <input
+                              type="file"
+                              accept=".pdf,.jpg,.jpeg,.png,.webp"
+                              disabled={isUploading}
+                              onChange={(e) => handleCertificateFile(reg, e)}
+                              className="hidden"
+                            />
+                          </label>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUrlInputId(showUrlForm ? null : reg.id);
+                              setCertUrlDraft(reg.sertifikat || '');
+                            }}
+                            title="Kirim lewat URL sertifikat"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/20 px-3 py-1.5 text-xs font-medium text-[#4f4f4f] transition hover:bg-[#ebebeb] dark:border-white/20 dark:text-[#b0b5bf] dark:hover:bg-[#272a30]"
+                          >
+                            <Link2 size={13} />
+                            <span>URL</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {showUrlForm && (
+                        <div className="mt-3 flex items-center gap-2 border-t border-black/10 pt-3 dark:border-white/10">
+                          <input
+                            type="url"
+                            value={certUrlDraft}
+                            onChange={(e) => setCertUrlDraft(e.target.value)}
+                            placeholder="Tempel URL sertifikat (https://...)"
+                            className="min-w-0 flex-1 rounded-full border border-black/25 bg-white px-4 py-2 text-xs text-black focus:border-[#fab34a] focus:outline-none dark:border-white/20 dark:bg-[#111214] dark:text-white"
+                          />
+                          <button
+                            type="button"
+                            disabled={isUploading || !certUrlDraft.trim()}
+                            onClick={() => handleCertificateUrlSubmit(reg)}
+                            className="cursor-pointer rounded-full bg-[#fab34a] px-4 py-2 text-xs font-semibold text-black disabled:opacity-40"
+                          >
+                            Kirim
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Figma "user sertif" -> Sertificate section with amber Download pill */}
+        {!isOwner && myRegistration?.sertifikat && (
+          <section className="pt-2">
+            <p className="mb-3 text-lg text-[#777777] dark:text-[#9ca3af]">
+              Sertificate
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-black/30 bg-white px-5 py-3.5 dark:border-white/20 dark:bg-[#1b1d21]">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#d9d9d9] text-sm font-semibold text-black dark:bg-[#2f333b] dark:text-white">
+                  {organizerName.charAt(0).toUpperCase()}
                 </div>
+                <span className="text-base font-medium text-black dark:text-white">
+                  {organizerName}
+                </span>
               </div>
 
-              <div className="border-t border-black/10 pt-4 dark:border-white/10">
-                <div className="flex items-center justify-between">
-                  <p className="inline-flex items-center gap-1.5 text-sm font-medium text-black dark:text-white">
-                    <Users size={16} /> Pendaftar ({registrations.length})
-                  </p>
-                </div>
-
-                {registrations.length === 0 ? (
-                  <p className="mt-3 text-xs text-[#777777] dark:text-[#9ca3af]">
-                    Belum ada peserta aktif yang mendaftar.
-                  </p>
-                ) : (
-                  <ul className="mt-3 max-h-96 space-y-3 overflow-y-auto pr-1">
-                    {registrations.map((reg) => {
-                      const isUploading = uploadingCertId === reg.id;
-                      const showUrlForm = urlInputId === reg.id;
-
-                      return (
-                        <li
-                          key={reg.id}
-                          className="rounded-2xl bg-[#ebebeb]/70 p-3.5 text-xs dark:bg-[#272a30]"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-black dark:text-white">
-                              {reg.peserta?.nama || 'Peserta'}
-                            </span>
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                                reg.status === 'terdaftar'
-                                  ? 'bg-[#fab34a]/30 text-black dark:bg-[#fab34a] dark:text-black'
-                                  : 'bg-black/10 text-[#4f4f4f] dark:bg-white/10 dark:text-[#b0b5bf]'
-                              }`}
-                            >
-                              {reg.status}
-                            </span>
-                          </div>
-                          {reg.peserta?.email && (
-                            <p className="mt-0.5 text-[#4f4f4f] dark:text-[#b0b5bf]">
-                              {reg.peserta.email}
-                            </p>
-                          )}
-                          {reg.catatan && (
-                            <p className="mt-1 italic text-[#4f4f4f] dark:text-[#b0b5bf]">
-                              &ldquo;{reg.catatan}&rdquo;
-                            </p>
-                          )}
-
-                          {reg.status === 'terdaftar' && (
-                            <div className="mt-3 space-y-2 border-t border-black/10 pt-2.5 dark:border-white/10">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#fab34a] px-3 py-1.5 text-[11px] font-semibold text-black transition hover:bg-[#e59d32]">
-                                  <Upload size={12} />
-                                  <span>
-                                    {isUploading
-                                      ? 'Mengunggah...'
-                                      : reg.sertifikat
-                                        ? 'Ganti Sertifikat'
-                                        : 'Upload Sertifikat'}
-                                  </span>
-                                  <input
-                                    type="file"
-                                    accept=".pdf,.jpg,.jpeg,.png,.webp"
-                                    disabled={isUploading}
-                                    onChange={(e) =>
-                                      handleCertificateFile(reg, e)
-                                    }
-                                    className="hidden"
-                                  />
-                                </label>
-
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setUrlInputId(
-                                      showUrlForm ? null : reg.id,
-                                    );
-                                    setCertUrlDraft(reg.sertifikat || '');
-                                  }}
-                                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-medium text-black transition hover:bg-black/5 dark:bg-[#1b1d21] dark:text-white dark:hover:bg-white/10"
-                                >
-                                  <Link2 size={12} />
-                                  <span>URL</span>
-                                </button>
-
-                                {reg.sertifikat && (
-                                  <a
-                                    href={reg.sertifikat}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-black underline dark:text-[#fab34a]"
-                                  >
-                                    <Award size={12} />
-                                    <span>Lihat</span>
-                                    <ExternalLink size={10} />
-                                  </a>
-                                )}
-                              </div>
-
-                              {showUrlForm && (
-                                <div className="flex items-center gap-1.5">
-                                  <input
-                                    type="url"
-                                    value={certUrlDraft}
-                                    onChange={(e) =>
-                                      setCertUrlDraft(e.target.value)
-                                    }
-                                    placeholder="https://..."
-                                    className="min-w-0 flex-1 rounded-full border border-black/20 bg-white px-3 py-1.5 text-[11px] text-black focus:border-[#fab34a] focus:outline-none dark:border-white/20 dark:bg-[#111214] dark:text-white"
-                                  />
-                                  <button
-                                    type="button"
-                                    disabled={
-                                      isUploading || !certUrlDraft.trim()
-                                    }
-                                    onClick={() =>
-                                      handleCertificateUrlSubmit(reg)
-                                    }
-                                    className="cursor-pointer rounded-full bg-black px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-40 dark:bg-[#fab34a] dark:text-black"
-                                  >
-                                    Kirim
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-[#777777] dark:text-[#9ca3af]">
+                  Sertificate:
+                </span>
+                <a
+                  href={myRegistration.sertifikat}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                  className="inline-flex items-center gap-2 rounded-full bg-[#fab34a] px-6 py-2 text-sm font-semibold text-black transition hover:bg-[#e59d32]"
+                >
+                  <Download size={15} />
+                  <span>Download</span>
+                </a>
               </div>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {myRegistration?.sertifikat && (
-                <div className="rounded-3xl border border-[#fab34a] bg-[#fab34a]/15 p-5 dark:bg-[#fab34a]/10">
-                  <div className="flex items-center gap-2 font-display text-base font-semibold text-black dark:text-white">
-                    <Award size={18} className="text-[#fab34a]" />
-                    <span>Sertifikat Tersedia</span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#4f4f4f] dark:text-[#b0b5bf]">
-                    Penyelenggara telah mengirimkan sertifikat untuk
-                    partisipasimu.
-                  </p>
-                  <a
-                    href={myRegistration.sertifikat}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#fab34a] py-2.5 text-sm font-semibold text-black transition hover:bg-[#e59d32]"
-                  >
-                    <span>Lihat / Unduh Sertifikat</span>
-                    <ExternalLink size={14} />
-                  </a>
+          </section>
+        )}
+
+        {/* Figma "detail lomba" -> Centered JOIN THIS COMPETITION CTA */}
+        {!isOwner && (
+          <section className="pt-4">
+            <form onSubmit={handleRegister} className="space-y-4">
+              {canRegister && (
+                <div>
+                  <label className="mb-1.5 block text-sm text-[#777777] dark:text-[#9ca3af]">
+                    Catatan Pendaftaran (opsional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={500}
+                    disabled={submitting}
+                    value={catatan}
+                    onChange={(e) => setCatatan(e.target.value)}
+                    placeholder="Nama tim, link portofolio, atau catatan singkat..."
+                    className="h-13 w-full rounded-full border border-black/30 bg-white px-6 text-sm text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none dark:border-white/25 dark:bg-[#1b1d21] dark:text-white dark:placeholder:text-[#9ca3af]"
+                  />
                 </div>
               )}
 
-              <form
-                onSubmit={handleRegister}
-                className="space-y-4 rounded-3xl border border-black/15 bg-white p-6 dark:border-white/15 dark:bg-[#1b1d21]"
-              >
-                <h2 className="font-display text-xl font-semibold text-black dark:text-white">
-                  Pendaftaran Peserta
-                </h2>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-black dark:text-white">
-                    Catatan (opsional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    maxLength={500}
-                    disabled={!canRegister || submitting}
-                    value={catatan}
-                    onChange={(e) => setCatatan(e.target.value)}
-                    placeholder="Misal: nama tim, link portofolio, atau catatan singkat..."
-                    className="w-full rounded-2xl border border-black/30 bg-white px-4 py-3 text-sm text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none disabled:bg-[#ebebeb]/60 dark:border-white/25 dark:bg-[#111214] dark:text-white dark:placeholder:text-[#9ca3af] dark:disabled:bg-[#272a30]"
-                  />
-                </div>
-
+              <div className="flex flex-col items-center pt-2">
                 <button
                   type="submit"
                   disabled={!canRegister || submitting}
-                  className="w-full cursor-pointer rounded-full bg-[#fab34a] py-3.5 text-base font-semibold text-black transition hover:bg-[#e59d32] disabled:cursor-not-allowed disabled:bg-[#d9d9d9] disabled:text-[#4f4f4f] dark:disabled:bg-[#2f333b] dark:disabled:text-[#9ca3af]"
+                  className="h-14 w-full max-w-md cursor-pointer rounded-full bg-[#fab34a] px-8 text-base font-semibold tracking-wide text-black transition hover:bg-[#e59d32] disabled:cursor-not-allowed disabled:bg-[#d9d9d9] disabled:text-[#4f4f4f] dark:disabled:bg-[#2f333b] dark:disabled:text-[#9ca3af]"
                 >
-                  {submitting ? 'Memproses...' : registerLabel}
+                  {submitting ? 'PROCESSING...' : registerLabel}
                 </button>
 
                 {isRegistered && (
-                  <p className="text-center text-xs text-[#4f4f4f] dark:text-[#b0b5bf]">
+                  <p className="mt-3 text-center text-xs text-[#4f4f4f] dark:text-[#b0b5bf]">
                     Cek atau batalkan pendaftaranmu di halaman{' '}
                     <Link
                       to="/history"
@@ -622,10 +585,10 @@ export default function CompetitionDetailPage() {
                     .
                   </p>
                 )}
-              </form>
-            </div>
-          )}
-        </aside>
+              </div>
+            </form>
+          </section>
+        )}
       </div>
     </main>
   );
