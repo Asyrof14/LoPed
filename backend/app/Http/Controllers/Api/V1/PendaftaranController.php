@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePendaftaranRequest;
+use App\Http\Requests\UploadSertifikatRequest;
 use App\Http\Resources\PendaftaranResource;
 use App\Models\Lomba;
 use App\Models\Pendaftaran;
@@ -52,6 +53,18 @@ class PendaftaranController extends Controller
         );
     }
 
+    public function byLomba(Lomba $lomba): JsonResponse
+    {
+        Gate::authorize('kelolaPendaftar', $lomba);
+
+        $peserta = $this->pendaftaranService->daftarPesertaLomba($lomba);
+
+        return ApiResponse::success(
+            PendaftaranResource::collection($peserta),
+            'Daftar peserta lomba berhasil diambil'
+        );
+    }
+
     public function store(StorePendaftaranRequest $request, Lomba $lomba): JsonResponse
     {
         Gate::authorize('create', Pendaftaran::class);
@@ -66,6 +79,22 @@ class PendaftaranController extends Controller
             new PendaftaranResource($pendaftaran),
             'Pendaftaran lomba berhasil',
             201
+        );
+    }
+
+    public function uploadSertifikat(UploadSertifikatRequest $request, Pendaftaran $pendaftaran): JsonResponse
+    {
+        Gate::authorize('kelolaPendaftar', $pendaftaran->lomba);
+
+        $updated = $this->pendaftaranService->uploadSertifikat(
+            $pendaftaran,
+            $request->file('sertifikat'),
+            $request->validated('sertifikat_url')
+        );
+
+        return ApiResponse::success(
+            new PendaftaranResource($updated),
+            'Sertifikat peserta berhasil diunggah'
         );
     }
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\KategoriController;
 use App\Http\Controllers\Api\V1\LombaController;
+use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PendaftaranController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,7 +28,13 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('/lomba/{lomba}/kurasi', [LombaController::class, 'kurasi']);
 
         Route::post('/lomba/{lomba}/pendaftaran', [PendaftaranController::class, 'store']);
+        Route::get('/lomba/{lomba}/pendaftaran', [PendaftaranController::class, 'byLomba']);
         Route::get('/pendaftaran', [PendaftaranController::class, 'index']);
+        Route::post('/pendaftaran/{pendaftaran}/sertifikat', [PendaftaranController::class, 'uploadSertifikat']);
         Route::delete('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'destroy']);
+
+        Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+        Route::patch('/notifikasi/baca-semua', [NotifikasiController::class, 'tandaiSemuaDibaca']);
+        Route::patch('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'tandaiDibaca']);
     });
 });

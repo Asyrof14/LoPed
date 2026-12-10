@@ -7,6 +7,7 @@ import 'repository/local_store.dart';
 import 'repository/lomba_repository.dart';
 import 'state/auth_state.dart';
 import 'state/lomba_list_state.dart';
+import 'state/notifikasi_state.dart';
 import 'state/pendaftaran_list_state.dart';
 import 'state/sync_state.dart';
 import 'ui/login_page.dart';
@@ -20,15 +21,22 @@ Future<void> main() async {
   final lombaRepo = LombaRepository(api, LocalStore(prefs));
   await lombaRepo.loadLocal();
 
-  final auth = AuthState(AuthRepository(api, api.tokens),
-      api, onLogout: lombaRepo.reset)
-    ..restore();
   final list = LombaListState(lombaRepo);
   final pend = PendaftaranListState(lombaRepo);
+  final notif = NotifikasiState(lombaRepo);
+  final auth = AuthState(
+    AuthRepository(api, api.tokens),
+    api,
+    onLogout: () async {
+      notif.reset();
+      await lombaRepo.reset();
+    },
+  )..restore();
   final sync = SyncState(lombaRepo)
     ..onSynced = () async {
       await list.load(refresh: true);
       await pend.load(refresh: true);
+      await notif.load(silent: true);
     };
 
   runApp(MultiProvider(
@@ -37,6 +45,7 @@ Future<void> main() async {
       ChangeNotifierProvider.value(value: auth),
       ChangeNotifierProvider.value(value: list),
       ChangeNotifierProvider.value(value: pend),
+      ChangeNotifierProvider.value(value: notif),
       ChangeNotifierProvider.value(value: sync),
     ],
     child: const LoPedApp(),

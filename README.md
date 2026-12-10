@@ -117,9 +117,9 @@ Seluruh akun uji memiliki `role = 'user'` dan kata sandi yang sama: `password123
 
 ## Pembagian Kontribusi Anggota
 
-| Anggota | Fitur / Modul | Branch |
-| :--- | :--- | :--- |
-| Anggota 1 | Skema database PostgreSQL, migrasi, model, factory, dan seeder | `feature/database` |
-| Anggota 2 | Autentikasi Sanctum & otorisasi kepemilikan objek (Policy) | `feature/auth-rbac` |
-| Anggota 3 | CRUD & status lomba, Form Request, API Resource | `feature/lomba-crud` |
-| Anggota 4 | Pendaftaran lomba (`PendaftaranService`), error handler, test & CI | `feature/pendaftaran-ci` |
+| No | Anggota & NIM | Fitur / Modul | Branch |
+| :---: | :--- | :--- | :--- |
+| 1 | **Muhammad Andra Firdaus** (`2440506053`) | Implementasi Backend Laravel (REST API `/api/v1`, Service, Policy, Error Handling, Feature Test & CI) | `feature/backend-api` |
+| 2 | **Muhammad Asyrof** (`2440506047`) | Perancangan & skema database PostgreSQL (`LoPed_skema_postgres.sql`), penyelarasan tabel, constraint, dan seeder | `feature/database` |
+| 3 | `<Nama Anggota 3>` (`<NIM>`) | Tim Frontend: penyelarasan kontrak API & uji endpoint via Postman, review PR | `feature/api-contract-postman` |
+| 4 | `<Nama Anggota 4>` (`<NIM>`) | Tim Frontend: verifikasi skenario sukses/galat untuk UI, penyusunan laporan & README, review PR | `feature/docs-qa` |
