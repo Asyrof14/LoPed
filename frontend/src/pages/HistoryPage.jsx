@@ -64,10 +64,10 @@ export default function HistoryPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-10 sm:px-8 lg:px-12 lg:pt-14">
       <section>
-        <h1 className="font-display text-4xl font-medium tracking-tight text-black sm:text-5xl lg:text-[56px]">
+        <h1 className="font-display text-4xl font-medium tracking-tight text-black sm:text-5xl lg:text-[56px] dark:text-white">
           History
         </h1>
-        <p className="mt-2 text-lg text-black/80 sm:text-2xl">
+        <p className="mt-2 text-lg text-black/80 sm:text-2xl dark:text-white/75">
           This is your History page
         </p>
       </section>
@@ -80,12 +80,12 @@ export default function HistoryPage() {
       ) : (
         <section className="mt-10">
           {feedback && (
-            <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
+            <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
               {feedback}
             </div>
           )}
           {error && (
-            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
               {error}
             </div>
           )}
@@ -93,11 +93,11 @@ export default function HistoryPage() {
           {loading ? (
             <LoadingGrid count={6} />
           ) : items.length === 0 ? (
-            <div className="rounded-3xl border border-black/10 bg-[#ebebeb]/40 px-6 py-16 text-center">
-              <p className="font-display text-xl font-medium text-black">
+            <div className="rounded-3xl border border-black/10 bg-[#ebebeb]/40 px-6 py-16 text-center dark:border-white/10 dark:bg-[#1b1d21]">
+              <p className="font-display text-xl font-medium text-black dark:text-white">
                 Belum ada riwayat pendaftaran
               </p>
-              <p className="mt-2 text-sm text-[#777777]">
+              <p className="mt-2 text-sm text-[#777777] dark:text-[#9ca3af]">
                 Lomba yang kamu daftari di halaman Explore akan muncul di sini.
               </p>
             </div>
@@ -126,7 +126,7 @@ export default function HistoryPage() {
                       />
                     )}
 
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs text-[#4f4f4f]">
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs text-[#4f4f4f] dark:border-white/10 dark:text-[#b0b5bf]">
                       <div>
                         <p>Daftar: {formatDateDisplay(reg.tanggal_daftar)}</p>
                         {reg.catatan && (
@@ -141,9 +141,11 @@ export default function HistoryPage() {
                           type="button"
                           disabled={cancellingId === reg.id}
                           onClick={() => handleCancel(reg)}
-                          className="shrink-0 cursor-pointer rounded-full border border-red-300 px-3.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                          className="shrink-0 cursor-pointer rounded-full border border-red-300 px-3.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
                         >
-                          {cancellingId === reg.id ? 'Membatalkan...' : 'Batalkan'}
+                          {cancellingId === reg.id
+                            ? 'Membatalkan...'
+                            : 'Batalkan'}
                         </button>
                       )}
                     </div>

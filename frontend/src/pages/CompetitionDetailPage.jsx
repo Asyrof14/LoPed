@@ -114,13 +114,13 @@ export default function CompetitionDetailPage() {
       <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-10 sm:px-8 lg:px-12">
         <div className="animate-pulse space-y-6">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            <div className="aspect-[16/9] rounded-xl bg-[#ebebeb]" />
-            <div className="hidden aspect-[16/9] rounded-xl bg-[#ebebeb] md:block" />
-            <div className="hidden aspect-[16/9] rounded-xl bg-[#ebebeb] md:block" />
+            <div className="aspect-[16/9] rounded-xl bg-[#ebebeb] dark:bg-[#272a30]" />
+            <div className="hidden aspect-[16/9] rounded-xl bg-[#ebebeb] md:block dark:bg-[#272a30]" />
+            <div className="hidden aspect-[16/9] rounded-xl bg-[#ebebeb] md:block dark:bg-[#272a30]" />
           </div>
           <div className="mx-auto max-w-4xl space-y-4 pt-4">
-            <div className="h-10 w-80 rounded bg-[#ebebeb]" />
-            <div className="h-24 w-full rounded bg-[#ebebeb]" />
+            <div className="h-10 w-80 rounded bg-[#ebebeb] dark:bg-[#272a30]" />
+            <div className="h-24 w-full rounded bg-[#ebebeb] dark:bg-[#272a30]" />
           </div>
         </div>
       </main>
@@ -132,11 +132,11 @@ export default function CompetitionDetailPage() {
       <main className="mx-auto max-w-[1000px] px-5 pb-20 pt-10 sm:px-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm text-[#4f4f4f] hover:text-black"
+          className="inline-flex items-center gap-2 text-sm text-[#4f4f4f] hover:text-black dark:text-[#b0b5bf] dark:hover:text-white"
         >
           <ArrowLeft size={16} /> Back to Explore
         </Link>
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-6 py-5 text-sm text-red-700">
+        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-6 py-5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
           {error || 'Lomba tidak ditemukan.'}
         </div>
       </main>
@@ -162,7 +162,7 @@ export default function CompetitionDetailPage() {
       <div className="mb-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#4f4f4f] transition hover:text-black"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#4f4f4f] transition hover:text-black dark:text-[#b0b5bf] dark:hover:text-white"
         >
           <ArrowLeft size={16} /> Back to Explore
         </Link>
@@ -174,7 +174,7 @@ export default function CompetitionDetailPage() {
           {gallery.map((src, idx) => (
             <div
               key={`${src}-${idx}`}
-              className="aspect-[700/394] w-[85vw] shrink-0 overflow-hidden rounded-xl bg-[#d9d9d9] sm:w-[460px] lg:w-[540px]"
+              className="aspect-[700/394] w-[85vw] shrink-0 overflow-hidden rounded-xl bg-[#d9d9d9] sm:w-[460px] lg:w-[540px] dark:bg-[#272a30]"
             >
               <img
                 src={src}
@@ -186,13 +186,13 @@ export default function CompetitionDetailPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          <div className="flex aspect-[700/394] items-end rounded-xl bg-[#d9d9d9] p-6">
-            <span className="font-display text-xl font-semibold text-black/50">
+          <div className="flex aspect-[700/394] items-end rounded-xl bg-[#d9d9d9] p-6 dark:bg-[#272a30]">
+            <span className="font-display text-xl font-semibold text-black/50 dark:text-white/60">
               {lomba.judul}
             </span>
           </div>
-          <div className="hidden aspect-[700/394] rounded-xl bg-[#d9d9d9] md:block" />
-          <div className="hidden aspect-[700/394] rounded-xl bg-[#d9d9d9] md:block" />
+          <div className="hidden aspect-[700/394] rounded-xl bg-[#d9d9d9] md:block dark:bg-[#272a30]" />
+          <div className="hidden aspect-[700/394] rounded-xl bg-[#d9d9d9] md:block dark:bg-[#272a30]" />
         </div>
       )}
 
@@ -200,13 +200,13 @@ export default function CompetitionDetailPage() {
       <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-12 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <div>
-            <p className="text-lg text-[#777777]">Title</p>
-            <h1 className="mt-1 font-display text-3xl font-semibold text-black sm:text-4xl">
+            <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Title</p>
+            <h1 className="mt-1 font-display text-3xl font-semibold text-black sm:text-4xl dark:text-white">
               {lomba.judul}
             </h1>
-            <p className="mt-2 text-sm text-[#4f4f4f]">
+            <p className="mt-2 text-sm text-[#4f4f4f] dark:text-[#b0b5bf]">
               Penyelenggara:{' '}
-              <span className="font-medium text-black">
+              <span className="font-medium text-black dark:text-white">
                 {lomba.penyelenggara || lomba.pemosting?.nama || '-'}
               </span>
               {lomba.pemosting?.nama &&
@@ -217,44 +217,54 @@ export default function CompetitionDetailPage() {
           </div>
 
           <div>
-            <p className="text-lg text-[#777777]">Description</p>
-            <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-black sm:text-xl">
+            <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
+              Description
+            </p>
+            <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-black sm:text-xl dark:text-white/90">
               {lomba.deskripsi}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <p className="text-lg text-[#777777]">Category</p>
-              <p className="mt-1 text-xl font-medium text-black">
+              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
+                Category
+              </p>
+              <p className="mt-1 text-xl font-medium text-black dark:text-white">
                 {lomba.kategori?.nama || '-'}
               </p>
             </div>
 
             <div>
-              <p className="text-lg text-[#777777]">Status</p>
-              <span className="mt-1 inline-block rounded-full bg-[#ebebeb] px-4 py-1 text-base font-medium text-black">
+              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
+                Status
+              </p>
+              <span className="mt-1 inline-block rounded-full bg-[#ebebeb] px-4 py-1 text-base font-medium text-black dark:bg-[#272a30] dark:text-white">
                 {getStatusLabel(lomba.status)}
               </span>
             </div>
 
             <div>
-              <p className="text-lg text-[#777777]">Open</p>
-              <p className="mt-1 text-xl text-black">
+              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">Open</p>
+              <p className="mt-1 text-xl text-black dark:text-white">
                 {formatDateDisplay(lomba.tanggal_buka)}
               </p>
             </div>
 
             <div>
-              <p className="text-lg text-[#777777]">Close</p>
-              <p className="mt-1 text-xl text-black">
+              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
+                Close
+              </p>
+              <p className="mt-1 text-xl text-black dark:text-white">
                 {formatDateDisplay(lomba.tanggal_tutup)}
               </p>
             </div>
 
             <div>
-              <p className="text-lg text-[#777777]">Quota</p>
-              <p className="mt-1 text-xl text-black">
+              <p className="text-lg text-[#777777] dark:text-[#9ca3af]">
+                Quota
+              </p>
+              <p className="mt-1 text-xl text-black dark:text-white">
                 {lomba.kuota == null
                   ? 'Tanpa batas'
                   : `${lomba.kuota} peserta (sisa ${lomba.sisa_kuota ?? lomba.kuota})`}
@@ -266,23 +276,23 @@ export default function CompetitionDetailPage() {
         {/* Action Sidebar */}
         <aside className="space-y-6">
           {actionMsg && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
               {actionMsg}
             </div>
           )}
           {actionError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
               {actionError}
             </div>
           )}
 
           {isOwner ? (
-            <div className="space-y-5 rounded-3xl border border-black/15 bg-white p-6">
+            <div className="space-y-5 rounded-3xl border border-black/15 bg-white p-6 dark:border-white/15 dark:bg-[#1b1d21]">
               <div>
-                <h2 className="font-display text-xl font-semibold text-black">
+                <h2 className="font-display text-xl font-semibold text-black dark:text-white">
                   Kelola Lomba
                 </h2>
-                <p className="mt-1 text-xs text-[#777777]">
+                <p className="mt-1 text-xs text-[#777777] dark:text-[#9ca3af]">
                   Kamu adalah penyelenggara lomba ini.
                 </p>
               </div>
@@ -299,14 +309,14 @@ export default function CompetitionDetailPage() {
                   type="button"
                   disabled={submitting}
                   onClick={handleDelete}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
                 >
                   <Trash2 size={16} /> Delete Competition
                 </button>
               </div>
 
-              <div className="border-t border-black/10 pt-4">
-                <p className="mb-2.5 text-sm font-medium text-black">
+              <div className="border-t border-black/10 pt-4 dark:border-white/10">
+                <p className="mb-2.5 text-sm font-medium text-black dark:text-white">
                   Kurasi Status
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -318,8 +328,8 @@ export default function CompetitionDetailPage() {
                       onClick={() => handleKurasi(st)}
                       className={`cursor-pointer rounded-full px-3 py-2 text-xs font-semibold transition ${
                         lomba.status === st
-                          ? 'bg-black text-white'
-                          : 'bg-[#ebebeb] text-black hover:bg-[#d9d9d9]'
+                          ? 'bg-black text-white dark:bg-[#fab34a] dark:text-black'
+                          : 'bg-[#ebebeb] text-black hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white dark:hover:bg-[#333740]'
                       } disabled:cursor-default`}
                     >
                       {getStatusLabel(st)}
@@ -328,15 +338,15 @@ export default function CompetitionDetailPage() {
                 </div>
               </div>
 
-              <div className="border-t border-black/10 pt-4">
+              <div className="border-t border-black/10 pt-4 dark:border-white/10">
                 <div className="flex items-center justify-between">
-                  <p className="inline-flex items-center gap-1.5 text-sm font-medium text-black">
+                  <p className="inline-flex items-center gap-1.5 text-sm font-medium text-black dark:text-white">
                     <Users size={16} /> Pendaftar ({registrations.length})
                   </p>
                 </div>
 
                 {registrations.length === 0 ? (
-                  <p className="mt-3 text-xs text-[#777777]">
+                  <p className="mt-3 text-xs text-[#777777] dark:text-[#9ca3af]">
                     Belum ada peserta yang mendaftar.
                   </p>
                 ) : (
@@ -344,29 +354,29 @@ export default function CompetitionDetailPage() {
                     {registrations.map((reg) => (
                       <li
                         key={reg.id}
-                        className="rounded-2xl bg-[#ebebeb]/70 px-3.5 py-2.5 text-xs"
+                        className="rounded-2xl bg-[#ebebeb]/70 px-3.5 py-2.5 text-xs dark:bg-[#272a30]"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-black">
+                          <span className="font-semibold text-black dark:text-white">
                             {reg.peserta?.nama || 'Peserta'}
                           </span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                               reg.status === 'terdaftar'
-                                ? 'bg-[#fab34a]/30 text-black'
-                                : 'bg-black/10 text-[#4f4f4f]'
+                                ? 'bg-[#fab34a]/30 text-black dark:bg-[#fab34a] dark:text-black'
+                                : 'bg-black/10 text-[#4f4f4f] dark:bg-white/10 dark:text-[#b0b5bf]'
                             }`}
                           >
                             {reg.status}
                           </span>
                         </div>
                         {reg.peserta?.email && (
-                          <p className="mt-0.5 text-[#4f4f4f]">
+                          <p className="mt-0.5 text-[#4f4f4f] dark:text-[#b0b5bf]">
                             {reg.peserta.email}
                           </p>
                         )}
                         {reg.catatan && (
-                          <p className="mt-1 italic text-[#4f4f4f]">
+                          <p className="mt-1 italic text-[#4f4f4f] dark:text-[#b0b5bf]">
                             &ldquo;{reg.catatan}&rdquo;
                           </p>
                         )}
@@ -379,14 +389,14 @@ export default function CompetitionDetailPage() {
           ) : (
             <form
               onSubmit={handleRegister}
-              className="space-y-4 rounded-3xl border border-black/15 bg-white p-6"
+              className="space-y-4 rounded-3xl border border-black/15 bg-white p-6 dark:border-white/15 dark:bg-[#1b1d21]"
             >
-              <h2 className="font-display text-xl font-semibold text-black">
+              <h2 className="font-display text-xl font-semibold text-black dark:text-white">
                 Pendaftaran Peserta
               </h2>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-black">
+                <label className="mb-1.5 block text-sm font-medium text-black dark:text-white">
                   Catatan (opsional)
                 </label>
                 <textarea
@@ -396,22 +406,25 @@ export default function CompetitionDetailPage() {
                   value={catatan}
                   onChange={(e) => setCatatan(e.target.value)}
                   placeholder="Misal: nama tim, link portofolio, atau catatan singkat..."
-                  className="w-full rounded-2xl border border-black/30 px-4 py-3 text-sm text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none disabled:bg-[#ebebeb]/60"
+                  className="w-full rounded-2xl border border-black/30 bg-white px-4 py-3 text-sm text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none disabled:bg-[#ebebeb]/60 dark:border-white/25 dark:bg-[#111214] dark:text-white dark:placeholder:text-[#9ca3af] dark:disabled:bg-[#272a30]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={!canRegister || submitting}
-                className="w-full cursor-pointer rounded-full bg-[#fab34a] py-3.5 text-base font-semibold text-black transition hover:bg-[#e59d32] disabled:cursor-not-allowed disabled:bg-[#d9d9d9] disabled:text-[#4f4f4f]"
+                className="w-full cursor-pointer rounded-full bg-[#fab34a] py-3.5 text-base font-semibold text-black transition hover:bg-[#e59d32] disabled:cursor-not-allowed disabled:bg-[#d9d9d9] disabled:text-[#4f4f4f] dark:disabled:bg-[#2f333b] dark:disabled:text-[#9ca3af]"
               >
                 {submitting ? 'Memproses...' : registerLabel}
               </button>
 
               {isRegistered && (
-                <p className="text-center text-xs text-[#4f4f4f]">
+                <p className="text-center text-xs text-[#4f4f4f] dark:text-[#b0b5bf]">
                   Cek atau batalkan pendaftaranmu di halaman{' '}
-                  <Link to="/history" className="font-semibold underline">
+                  <Link
+                    to="/history"
+                    className="font-semibold text-black underline dark:text-white"
+                  >
                     History
                   </Link>
                   .

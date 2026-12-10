@@ -94,11 +94,11 @@ export default function ExplorePage() {
   return (
     <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-10 sm:px-8 lg:px-12 lg:pt-14">
       <section className="text-center">
-        <h1 className="font-display text-5xl font-semibold tracking-tight text-black sm:text-7xl lg:text-[84px]">
+        <h1 className="font-display text-5xl font-semibold tracking-tight text-black sm:text-7xl lg:text-[84px] dark:text-white">
           <span className="text-[#fab34a]">Lo</span>mba{' '}
           <span className="text-[#fab34a]">Ped</span>ia
         </h1>
-        <p className="mx-auto mt-3 max-w-md font-display text-xl font-medium leading-snug text-black sm:text-3xl">
+        <p className="mx-auto mt-3 max-w-md font-display text-xl font-medium leading-snug text-black sm:text-3xl dark:text-white/90">
           Search and WIN your Competition
         </p>
       </section>
@@ -115,7 +115,7 @@ export default function ExplorePage() {
                 className={`cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition ${
                   selectedCategory === ''
                     ? 'bg-[#fab34a] text-black'
-                    : 'bg-[#ebebeb] text-black/80 hover:bg-[#d9d9d9]'
+                    : 'bg-[#ebebeb] text-black/80 hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white/80 dark:hover:bg-[#333740]'
                 }`}
               >
                 All Categories
@@ -130,7 +130,7 @@ export default function ExplorePage() {
                   className={`cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition ${
                     String(cat.id) === String(selectedCategory)
                       ? 'bg-[#fab34a] text-black'
-                      : 'bg-[#ebebeb] text-black/80 hover:bg-[#d9d9d9]'
+                      : 'bg-[#ebebeb] text-black/80 hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white/80 dark:hover:bg-[#333740]'
                   }`}
                 >
                   {cat.nama}
@@ -139,14 +139,17 @@ export default function ExplorePage() {
             </div>
 
             {searchQuery && (
-              <div className="flex items-center gap-2 text-sm text-[#4f4f4f]">
+              <div className="flex items-center gap-2 text-sm text-[#4f4f4f] dark:text-[#b0b5bf]">
                 <span>
-                  Search: <strong className="text-black">"{searchQuery}"</strong>
+                  Search:{' '}
+                  <strong className="text-black dark:text-white">
+                    &ldquo;{searchQuery}&rdquo;
+                  </strong>
                 </span>
                 <button
                   type="button"
                   onClick={() => updateFilter({ q: '', page: '' })}
-                  className="cursor-pointer rounded-full bg-[#ebebeb] px-3 py-1 text-xs font-medium text-black hover:bg-[#d9d9d9]"
+                  className="cursor-pointer rounded-full bg-[#ebebeb] px-3 py-1 text-xs font-medium text-black hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white dark:hover:bg-[#333740]"
                 >
                   Reset
                 </button>
@@ -156,7 +159,7 @@ export default function ExplorePage() {
 
           <section className="mt-8">
             {error && (
-              <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+              <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                 {error}
               </div>
             )}
@@ -164,11 +167,11 @@ export default function ExplorePage() {
             {loading ? (
               <LoadingGrid count={6} />
             ) : items.length === 0 ? (
-              <div className="rounded-3xl border border-black/10 bg-[#ebebeb]/40 px-6 py-16 text-center">
-                <p className="font-display text-xl font-medium text-black">
+              <div className="rounded-3xl border border-black/10 bg-[#ebebeb]/40 px-6 py-16 text-center dark:border-white/10 dark:bg-[#1b1d21]">
+                <p className="font-display text-xl font-medium text-black dark:text-white">
                   Belum ada lomba yang cocok
                 </p>
-                <p className="mt-2 text-sm text-[#777777]">
+                <p className="mt-2 text-sm text-[#777777] dark:text-[#9ca3af]">
                   Coba ubah kata kunci pencarian atau pilih kategori lain.
                 </p>
               </div>
@@ -182,7 +185,7 @@ export default function ExplorePage() {
                       lomba={lomba}
                       extraBadge={
                         isMine ? (
-                          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-black shadow-sm">
+                          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-black shadow-sm dark:bg-[#1b1d21]/90 dark:text-white">
                             Milikmu
                           </span>
                         ) : null
@@ -201,11 +204,11 @@ export default function ExplorePage() {
                   onClick={() =>
                     updateFilter({ page: meta.current_page - 1 })
                   }
-                  className="cursor-pointer rounded-full border border-black/20 px-5 py-2 text-sm font-medium text-black transition hover:bg-[#ebebeb] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="cursor-pointer rounded-full border border-black/20 px-5 py-2 text-sm font-medium text-black transition hover:bg-[#ebebeb] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/20 dark:text-white dark:hover:bg-[#272a30]"
                 >
                   Previous
                 </button>
-                <span className="text-sm text-[#4f4f4f]">
+                <span className="text-sm text-[#4f4f4f] dark:text-[#b0b5bf]">
                   Page {meta.current_page} of {meta.last_page}
                 </span>
                 <button
@@ -214,7 +217,7 @@ export default function ExplorePage() {
                   onClick={() =>
                     updateFilter({ page: meta.current_page + 1 })
                   }
-                  className="cursor-pointer rounded-full border border-black/20 px-5 py-2 text-sm font-medium text-black transition hover:bg-[#ebebeb] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="cursor-pointer rounded-full border border-black/20 px-5 py-2 text-sm font-medium text-black transition hover:bg-[#ebebeb] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/20 dark:text-white dark:hover:bg-[#272a30]"
                 >
                   Next
                 </button>

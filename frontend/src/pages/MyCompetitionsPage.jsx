@@ -58,10 +58,10 @@ export default function MyCompetitionsPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-10 sm:px-8 lg:px-12 lg:pt-14">
       <section>
-        <h1 className="font-display text-4xl font-medium tracking-tight text-black sm:text-5xl lg:text-[56px]">
+        <h1 className="font-display text-4xl font-medium tracking-tight text-black sm:text-5xl lg:text-[56px] dark:text-white">
           My Own Competition
         </h1>
-        <p className="mt-2 text-lg text-black/80 sm:text-2xl">
+        <p className="mt-2 text-lg text-black/80 sm:text-2xl dark:text-white/75">
           This is your own competition page
         </p>
 
@@ -82,8 +82,8 @@ export default function MyCompetitionsPage() {
                   onClick={() => setStatusFilter(tab.key)}
                   className={`cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition ${
                     statusFilter === tab.key
-                      ? 'bg-black text-white'
-                      : 'bg-[#ebebeb] text-black/80 hover:bg-[#d9d9d9]'
+                      ? 'bg-black text-white dark:bg-[#fab34a] dark:text-black'
+                      : 'bg-[#ebebeb] text-black/80 hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white/80 dark:hover:bg-[#333740]'
                   }`}
                 >
                   {tab.label}
@@ -102,7 +102,7 @@ export default function MyCompetitionsPage() {
       ) : (
         <section className="mt-10">
           {error && (
-            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
               {error}
             </div>
           )}
@@ -110,13 +110,13 @@ export default function MyCompetitionsPage() {
           {loading ? (
             <LoadingGrid count={6} />
           ) : filteredItems.length === 0 ? (
-            <div className="rounded-3xl border border-black/10 bg-[#ebebeb]/40 px-6 py-16 text-center">
-              <p className="font-display text-xl font-medium text-black">
+            <div className="rounded-3xl border border-black/10 bg-[#ebebeb]/40 px-6 py-16 text-center dark:border-white/10 dark:bg-[#1b1d21]">
+              <p className="font-display text-xl font-medium text-black dark:text-white">
                 {items.length === 0
                   ? 'Kamu belum membuat lomba'
                   : 'Tidak ada lomba pada status ini'}
               </p>
-              <p className="mt-2 text-sm text-[#777777]">
+              <p className="mt-2 text-sm text-[#777777] dark:text-[#9ca3af]">
                 Tekan tombol &ldquo;+ Create New Competition&rdquo; untuk mulai
                 memposting lomba baru.
               </p>

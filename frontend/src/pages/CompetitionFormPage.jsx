@@ -142,6 +142,9 @@ export default function CompetitionFormPage() {
     }
   };
 
+  const pillInputClass =
+    'h-16 w-full rounded-full border border-black bg-white px-7 text-lg text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50 dark:border-white/25 dark:bg-[#1b1d21] dark:text-white dark:placeholder:text-[#9ca3af]';
+
   if (!isAuthenticated) {
     return (
       <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-10 sm:px-8 lg:px-12">
@@ -156,7 +159,7 @@ export default function CompetitionFormPage() {
   return (
     <main className="mx-auto max-w-[760px] px-5 pb-24 pt-10 sm:px-8 lg:pt-14">
       <div className="mb-8 text-center">
-        <h1 className="font-display text-3xl font-medium text-black sm:text-[42px]">
+        <h1 className="font-display text-3xl font-medium text-black sm:text-[42px] dark:text-white">
           {isEdit ? 'Edit Competition' : 'Create New Competition'}
         </h1>
       </div>
@@ -164,19 +167,22 @@ export default function CompetitionFormPage() {
       {loadingInit ? (
         <div className="space-y-6 animate-pulse">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-16 rounded-full bg-[#ebebeb]" />
+            <div
+              key={i}
+              className="h-16 rounded-full bg-[#ebebeb] dark:bg-[#272a30]"
+            />
           ))}
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {generalError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+            <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
               {generalError}
             </div>
           )}
 
           <div>
-            <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+            <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
               Title
             </label>
             <input
@@ -185,17 +191,17 @@ export default function CompetitionFormPage() {
               onChange={(e) => setJudul(e.target.value)}
               placeholder="Title"
               required
-              className="h-16 w-full rounded-full border border-black px-7 text-lg text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+              className={pillInputClass}
             />
             {fieldErrors.judul && (
-              <p className="mt-1.5 pl-4 text-sm text-red-600">
+              <p className="mt-1.5 pl-4 text-sm text-red-600 dark:text-red-400">
                 {fieldErrors.judul}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+            <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
               Description
             </label>
             <textarea
@@ -204,10 +210,10 @@ export default function CompetitionFormPage() {
               onChange={(e) => setDeskripsi(e.target.value)}
               placeholder="Description"
               required
-              className="w-full rounded-[32px] border border-black px-7 py-5 text-lg text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+              className="w-full rounded-[32px] border border-black bg-white px-7 py-5 text-lg text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50 dark:border-white/25 dark:bg-[#1b1d21] dark:text-white dark:placeholder:text-[#9ca3af]"
             />
             {fieldErrors.deskripsi && (
-              <p className="mt-1.5 pl-4 text-sm text-red-600">
+              <p className="mt-1.5 pl-4 text-sm text-red-600 dark:text-red-400">
                 {fieldErrors.deskripsi}
               </p>
             )}
@@ -215,14 +221,14 @@ export default function CompetitionFormPage() {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
                 Category
               </label>
               <select
                 value={kategoriId}
                 onChange={(e) => setKategoriId(e.target.value)}
                 required
-                className="h-16 w-full rounded-full border border-black bg-white px-7 text-lg text-black focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+                className={pillInputClass}
               >
                 <option value="">Category</option>
                 {categories.map((cat) => (
@@ -232,14 +238,14 @@ export default function CompetitionFormPage() {
                 ))}
               </select>
               {fieldErrors.kategori_id && (
-                <p className="mt-1.5 pl-4 text-sm text-red-600">
+                <p className="mt-1.5 pl-4 text-sm text-red-600 dark:text-red-400">
                   {fieldErrors.kategori_id}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
                 Organizer
               </label>
               <input
@@ -247,10 +253,10 @@ export default function CompetitionFormPage() {
                 value={penyelenggara}
                 onChange={(e) => setPenyelenggara(e.target.value)}
                 placeholder="Optional (default: your name)"
-                className="h-16 w-full rounded-full border border-black px-7 text-lg text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+                className={pillInputClass}
               />
               {fieldErrors.penyelenggara && (
-                <p className="mt-1.5 pl-4 text-sm text-red-600">
+                <p className="mt-1.5 pl-4 text-sm text-red-600 dark:text-red-400">
                   {fieldErrors.penyelenggara}
                 </p>
               )}
@@ -259,7 +265,7 @@ export default function CompetitionFormPage() {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
                 Open
               </label>
               <input
@@ -267,17 +273,17 @@ export default function CompetitionFormPage() {
                 value={tanggalBuka}
                 onChange={(e) => setTanggalBuka(e.target.value)}
                 required
-                className="h-16 w-full rounded-full border border-black px-7 text-base text-black focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+                className="h-16 w-full rounded-full border border-black bg-white px-7 text-base text-black focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50 dark:border-white/25 dark:bg-[#1b1d21] dark:text-white"
               />
               {fieldErrors.tanggal_buka && (
-                <p className="mt-1.5 pl-4 text-sm text-red-600">
+                <p className="mt-1.5 pl-4 text-sm text-red-600 dark:text-red-400">
                   {fieldErrors.tanggal_buka}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
                 Close
               </label>
               <input
@@ -285,10 +291,10 @@ export default function CompetitionFormPage() {
                 value={tanggalTutup}
                 onChange={(e) => setTanggalTutup(e.target.value)}
                 required
-                className="h-16 w-full rounded-full border border-black px-7 text-base text-black focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+                className="h-16 w-full rounded-full border border-black bg-white px-7 text-base text-black focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50 dark:border-white/25 dark:bg-[#1b1d21] dark:text-white"
               />
               {fieldErrors.tanggal_tutup && (
-                <p className="mt-1.5 pl-4 text-sm text-red-600">
+                <p className="mt-1.5 pl-4 text-sm text-red-600 dark:text-red-400">
                   {fieldErrors.tanggal_tutup}
                 </p>
               )}
@@ -297,7 +303,7 @@ export default function CompetitionFormPage() {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
                 Quota
               </label>
               <input
@@ -306,23 +312,23 @@ export default function CompetitionFormPage() {
                 value={kuota}
                 onChange={(e) => setKuota(e.target.value)}
                 placeholder="Quota (blank if unlimited)"
-                className="h-16 w-full rounded-full border border-black px-7 text-lg text-black placeholder:text-[#777777] focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+                className={pillInputClass}
               />
               {fieldErrors.kuota && (
-                <p className="mt-1.5 pl-4 text-sm text-red-600">
+                <p className="mt-1.5 pl-4 text-sm text-red-600 dark:text-red-400">
                   {fieldErrors.kuota}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+              <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
                 Publish Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="h-16 w-full rounded-full border border-black bg-white px-7 text-lg text-black focus:border-[#fab34a] focus:outline-none focus:ring-2 focus:ring-[#fab34a]/50"
+                className={pillInputClass}
               >
                 <option value="terbit">Terbit (Langsung Publish)</option>
                 <option value="draft">Draft (Simpan Dulu)</option>
@@ -332,12 +338,12 @@ export default function CompetitionFormPage() {
           </div>
 
           <div>
-            <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl">
+            <label className="mb-2.5 block pl-4 text-xl font-normal text-black sm:text-2xl dark:text-white">
               Posters ({posters.length}/5)
             </label>
-            <div className="rounded-[28px] border border-black/25 p-5">
+            <div className="rounded-[28px] border border-black/25 p-5 dark:border-white/20 dark:bg-[#1b1d21]">
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#ebebeb] px-5 py-2.5 text-sm font-medium text-black transition hover:bg-[#d9d9d9]">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#ebebeb] px-5 py-2.5 text-sm font-medium text-black transition hover:bg-[#d9d9d9] dark:bg-[#272a30] dark:text-white dark:hover:bg-[#333740]">
                   <ImagePlus size={18} />
                   <span>
                     {uploadingPoster ? 'Uploading...' : 'Upload Poster'}
@@ -353,21 +359,24 @@ export default function CompetitionFormPage() {
                 </label>
 
                 <div className="flex flex-1 items-center gap-2">
-                  <div className="flex flex-1 items-center gap-2 rounded-full border border-black/20 px-4 py-2">
-                    <Link2 size={16} className="shrink-0 text-[#777777]" />
+                  <div className="flex flex-1 items-center gap-2 rounded-full border border-black/20 px-4 py-2 dark:border-white/20">
+                    <Link2
+                      size={16}
+                      className="shrink-0 text-[#777777] dark:text-[#9ca3af]"
+                    />
                     <input
                       type="url"
                       value={posterUrlInput}
                       onChange={(e) => setPosterUrlInput(e.target.value)}
                       placeholder="atau tempel URL gambar (https://...)"
-                      className="w-full text-sm focus:outline-none"
+                      className="w-full bg-transparent text-sm text-black placeholder:text-[#777777] focus:outline-none dark:text-white dark:placeholder:text-[#9ca3af]"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={handleAddPosterUrl}
                     disabled={posters.length >= 5 || !posterUrlInput.trim()}
-                    className="cursor-pointer rounded-full bg-[#d9d9d9] px-4 py-2 text-sm font-medium text-black transition hover:bg-[#c8c8c8] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="cursor-pointer rounded-full bg-[#d9d9d9] px-4 py-2 text-sm font-medium text-black transition hover:bg-[#c8c8c8] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#2f333b] dark:text-white dark:hover:bg-[#3c414b]"
                   >
                     Add URL
                   </button>
@@ -375,7 +384,9 @@ export default function CompetitionFormPage() {
               </div>
 
               {fieldErrors.gambar && (
-                <p className="mt-2 text-sm text-red-600">{fieldErrors.gambar}</p>
+                <p className="mt-2 text-sm text-red-600 dark:text-red-400">
+                  {fieldErrors.gambar}
+                </p>
               )}
 
               {posters.length > 0 && (
@@ -383,7 +394,7 @@ export default function CompetitionFormPage() {
                   {posters.map((url, idx) => (
                     <div
                       key={`${url}-${idx}`}
-                      className="group relative aspect-[16/9] overflow-hidden rounded-xl bg-[#d9d9d9]"
+                      className="group relative aspect-[16/9] overflow-hidden rounded-xl bg-[#d9d9d9] dark:bg-[#272a30]"
                     >
                       <img
                         src={url}
@@ -420,7 +431,7 @@ export default function CompetitionFormPage() {
             <div className="mt-4 text-center">
               <Link
                 to={isEdit ? `/competitions/${id}` : '/my-competitions'}
-                className="text-sm text-[#777777] hover:text-black"
+                className="text-sm text-[#777777] hover:text-black dark:text-[#9ca3af] dark:hover:text-white"
               >
                 Cancel
               </Link>

@@ -3,8 +3,10 @@ import personIcon from '../assets/icons/person.svg';
 import { getQuotaDisplay, getStatusLabel } from '../utils/formatters';
 
 const STATUS_BADGE_STYLES = {
-  terbit: 'bg-[#fab34a]/20 text-black border-[#fab34a]',
-  draft: 'bg-white/90 text-[#4f4f4f] border-black/15',
+  terbit:
+    'bg-[#fab34a]/25 text-black border-[#fab34a] dark:bg-[#fab34a] dark:text-black',
+  draft:
+    'bg-white/90 text-[#4f4f4f] border-black/15 dark:bg-[#1b1d21]/90 dark:text-[#d1d5db] dark:border-white/20',
   ditutup: 'bg-black/80 text-white border-black',
 };
 
@@ -22,7 +24,7 @@ export default function CompetitionCard({
       to={`/competitions/${lomba.id}`}
       className="group block focus:outline-none"
     >
-      <div className="relative aspect-[515/290] w-full overflow-hidden rounded-xl bg-[#d9d9d9] transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+      <div className="relative aspect-[515/290] w-full overflow-hidden rounded-xl bg-[#d9d9d9] transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md dark:bg-[#272a30] dark:group-hover:shadow-black/50">
         {poster ? (
           <img
             src={poster}
@@ -31,15 +33,15 @@ export default function CompetitionCard({
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col justify-between bg-[#d9d9d9] p-5">
+          <div className="flex h-full w-full flex-col justify-between bg-[#d9d9d9] p-5 dark:bg-[#272a30]">
             <div className="flex items-center justify-between gap-2">
               {lomba.kategori?.nama && (
-                <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-black">
+                <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-black dark:bg-[#1b1d21]/85 dark:text-white">
                   {lomba.kategori.nama}
                 </span>
               )}
             </div>
-            <p className="line-clamp-2 font-display text-lg font-semibold text-black/75">
+            <p className="line-clamp-2 font-display text-lg font-semibold text-black/75 dark:text-white/80">
               {lomba.judul}
             </p>
           </div>
@@ -65,15 +67,15 @@ export default function CompetitionCard({
         <div className="flex min-w-0 items-center gap-3.5">
           <div
             title={organizer}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#d9d9d9] text-sm font-semibold text-black"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#d9d9d9] text-sm font-semibold text-black dark:bg-[#2f333b] dark:text-white"
           >
             {initial}
           </div>
           <div className="min-w-0">
-            <h3 className="truncate text-lg font-normal text-black group-hover:underline">
+            <h3 className="truncate text-lg font-normal text-black group-hover:underline dark:text-white">
               {lomba.judul}
             </h3>
-            <p className="truncate text-xs text-[#777777]">
+            <p className="truncate text-xs text-[#777777] dark:text-[#9ca3af]">
               {organizer}
               {lomba.kategori?.nama ? ` • ${lomba.kategori.nama}` : ''}
             </p>
@@ -81,7 +83,7 @@ export default function CompetitionCard({
         </div>
 
         <div
-          className="flex shrink-0 items-center gap-1.5 text-[#777777]"
+          className="flex shrink-0 items-center gap-1.5 text-[#777777] dark:text-[#9ca3af]"
           title={
             lomba.kuota == null
               ? 'Kuota tanpa batas'
@@ -93,9 +95,9 @@ export default function CompetitionCard({
             alt=""
             width={22}
             height={22}
-            className="shrink-0 opacity-85"
+            className="shrink-0 opacity-85 dark:invert dark:opacity-75"
           />
-          <span className="text-lg font-normal text-[#777777]">
+          <span className="text-lg font-normal text-[#777777] dark:text-[#9ca3af]">
             {getQuotaDisplay(lomba)}
           </span>
         </div>
