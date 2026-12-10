@@ -6,8 +6,6 @@ use App\Models\Kategori;
 use App\Models\Lomba;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -260,34 +258,35 @@ class LombaTest extends TestCase
 
     public function test_pengguna_mengunggah_poster_dan_menghapus_lomba(): void
     {
-        Storage::fake('public');
-
         $user = User::factory()->create();
         $kategori = Kategori::factory()->create();
 
         Sanctum::actingAs($user);
 
-        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        $posters = [
+            'https://res.cloudinary.com/demo/image/upload/poster-1.png',
+            'https://res.cloudinary.com/demo/image/upload/poster-2.png',
+        ];
 
-        $response = $this->post('/api/v1/lomba', [
+        $response = $this->postJson('/api/v1/lomba', [
             'judul' => 'Lomba Dengan Poster',
             'deskripsi' => 'Deskripsi lengkap lomba.',
             'kategori_id' => $kategori->id,
             'tanggal_buka' => now()->toDateString(),
             'tanggal_tutup' => now()->addDays(5)->toDateString(),
-            'gambar' => UploadedFile::fake()->createWithContent('poster.png', $png1x1),
-        ], ['Accept' => 'application/json']);
+            'gambar' => $posters,
+        ]);
 
         $response->assertStatus(201)
-            ->assertJsonPath('success', true);
+            ->assertJsonPath('success', true)
+            ->assertJsonCount(2, 'data.gambar')
+            ->assertJsonPath('data.gambar', $posters);
 
         $lomba = Lomba::firstOrFail();
-        $this->assertNotNull($lomba->gambar);
-        Storage::disk('public')->assertExists($lomba->gambar);
-        $this->assertStringContainsString('/storage/', (string) $response->json('data.gambar'));
+        $this->assertSame($posters, $lomba->gambar);
 
         $this->deleteJson('/api/v1/lomba/' . $lomba->id)->assertStatus(200);
-        Storage::disk('public')->assertMissing($lomba->gambar);
+        $this->assertDatabaseMissing('lomba', ['id' => $lomba->id]);
     }
 
     public function test_update_lomba_dengan_tanggal_tutup_lebih_awal_mengembalikan_422(): void
