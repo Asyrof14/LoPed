@@ -36,4 +36,9 @@ class LombaPolicy
     {
         return $lomba->user_id === $user->id;
     }
+
+    public function kelolaPendaftar(User $user, Lomba $lomba): bool
+    {
+        return $lomba->user_id === $user->id;
+    }
 }

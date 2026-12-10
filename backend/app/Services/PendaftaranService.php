@@ -4,9 +4,13 @@ namespace App\Services;
 
 use App\Exceptions\BusinessException;
 use App\Models\Lomba;
+use App\Models\Notifikasi;
 use App\Models\Pendaftaran;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PendaftaranService
 {
@@ -109,6 +113,70 @@ class PendaftaranService
         });
     }
 
+    /**
+     * List active participants of a competition.
+     *
+     * @return Collection<int, Pendaftaran>
+     */
+    public function daftarPesertaLomba(Lomba $lomba): Collection
+    {
+        return Pendaftaran::query()
+            ->where('lomba_id', $lomba->id)
+            ->where('status', Pendaftaran::STATUS_TERDAFTAR)
+            ->with([
+                'user',
+                'lomba' => fn ($q) => $q->with(['kategori', 'pemosting'])->withCount([
+                    'pendaftaran as pendaftar_aktif_count' => fn ($p) => $p->where('status', Pendaftaran::STATUS_TERDAFTAR),
+                ]),
+            ])
+            ->orderBy('created_at')
+            ->get();
+    }
+
+    /**
+     * Upload or replace certificate file/URL and notify the participant.
+     */
+    public function uploadSertifikat(
+        Pendaftaran $pendaftaran,
+        ?UploadedFile $file = null,
+        ?string $sertifikatUrl = null
+    ): Pendaftaran {
+        return DB::transaction(function () use ($pendaftaran, $file, $sertifikatUrl): Pendaftaran {
+            $locked = Pendaftaran::whereKey($pendaftaran->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== Pendaftaran::STATUS_TERDAFTAR) {
+                throw new BusinessException(
+                    'PENDAFTARAN_SUDAH_DIBATALKAN',
+                    'Sertifikat hanya dapat diunggah untuk peserta berstatus terdaftar.'
+                );
+            }
+
+            $storedValue = $sertifikatUrl;
+            if ($file !== null) {
+                $this->deleteLocalCertificate($locked->sertifikat);
+                $storedValue = $file->store('sertifikat', 'public');
+            }
+
+            $locked->update([
+                'sertifikat' => $storedValue,
+            ]);
+
+            $locked->loadMissing('lomba.pemosting');
+
+            Notifikasi::create([
+                'user_id' => $locked->user_id,
+                'pengirim_id' => $locked->lomba->user_id,
+                'lomba_id' => $locked->lomba_id,
+                'pendaftaran_id' => $locked->id,
+                'tipe' => Notifikasi::TIPE_SERTIFIKAT,
+                'judul' => $locked->lomba->pemosting?->nama ?? $locked->lomba->penyelenggara,
+                'pesan' => "Mengirimkan sertifikat untuk lomba \"{$locked->lomba->judul}\"",
+            ]);
+
+            return $this->loadRelations($locked->fresh());
+        });
+    }
+
     private function loadRelations(Pendaftaran $pendaftaran): Pendaftaran
     {
         return $pendaftaran->load([
@@ -117,5 +185,14 @@ class PendaftaranService
                 'pendaftaran as pendaftar_aktif_count' => fn ($p) => $p->where('status', Pendaftaran::STATUS_TERDAFTAR),
             ]),
         ]);
+    }
+
+    private function deleteLocalCertificate(?string $path): void
+    {
+        if (! $path || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return;
+        }
+
+        Storage::disk('public')->delete($path);
     }
 }

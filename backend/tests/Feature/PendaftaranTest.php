@@ -6,6 +6,8 @@ use App\Models\Lomba;
 use App\Models\Pendaftaran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -202,5 +204,59 @@ class PendaftaranTest extends TestCase
         $this->getJson('/api/v1/pendaftaran?lomba_id=' . $lombaB->id)
             ->assertStatus(200)
             ->assertJsonCount(0, 'data');
+    }
+
+    public function test_pembuat_lomba_dapat_melihat_daftar_peserta_lombanya(): void
+    {
+        $pembuat = User::factory()->create();
+        $orangLain = User::factory()->create();
+        $lomba = Lomba::factory()->terbit()->create(['user_id' => $pembuat->id]);
+
+        $peserta1 = Pendaftaran::factory()->create(['lomba_id' => $lomba->id]);
+        $peserta2 = Pendaftaran::factory()->create(['lomba_id' => $lomba->id]);
+
+        Sanctum::actingAs($orangLain);
+        $this->getJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran')
+            ->assertStatus(403)
+            ->assertJsonPath('code', 'FORBIDDEN');
+
+        Sanctum::actingAs($pembuat);
+        $this->getJson('/api/v1/lomba/' . $lomba->id . '/pendaftaran')
+            ->assertStatus(200)
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $peserta1->id)
+            ->assertJsonPath('data.1.id', $peserta2->id);
+    }
+
+    public function test_pembuat_lomba_dapat_mengunggah_sertifikat_peserta(): void
+    {
+        Storage::fake('public');
+
+        $pembuat = User::factory()->create();
+        $orangLain = User::factory()->create();
+        $lomba = Lomba::factory()->terbit()->create(['user_id' => $pembuat->id]);
+        $pendaftaran = Pendaftaran::factory()->create(['lomba_id' => $lomba->id]);
+
+        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+
+        Sanctum::actingAs($orangLain);
+        $this->post('/api/v1/pendaftaran/' . $pendaftaran->id . '/sertifikat', [
+            'sertifikat' => UploadedFile::fake()->createWithContent('cert.png', $png1x1),
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(403)
+            ->assertJsonPath('code', 'FORBIDDEN');
+
+        Sanctum::actingAs($pembuat);
+        $response = $this->post('/api/v1/pendaftaran/' . $pendaftaran->id . '/sertifikat', [
+            'sertifikat' => UploadedFile::fake()->createWithContent('cert.png', $png1x1),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $pendaftaran->refresh();
+        $this->assertNotNull($pendaftaran->sertifikat);
+        Storage::disk('public')->assertExists($pendaftaran->sertifikat);
+        $this->assertStringContainsString('/storage/', (string) $response->json('data.sertifikat'));
     }
 }

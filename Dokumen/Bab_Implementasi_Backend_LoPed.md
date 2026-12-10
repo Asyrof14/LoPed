@@ -216,7 +216,7 @@ Seluruh galat mengembalikan struktur JSON seragam:
 
 | No | Nama Anggota & NIM | Peran / Modul | Branch Git | Pull Request & Reviewer |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `<Nama Anggota 1> (<NIM>)` | Basis data: skema PostgreSQL, migration, model, seeder | `feature/database` | `PR #1 (reviewed by ...)` |
-| 2 | `<Nama Anggota 2> (<NIM>)` | Autentikasi Sanctum & Policy otorisasi tingkat objek | `feature/auth-rbac` | `PR #2 (reviewed by ...)` |
-| 3 | `<Nama Anggota 3> (<NIM>)` | Endpoint CRUD & kurasi lomba, Form Request, API Resource | `feature/lomba-crud` | `PR #3 (reviewed by ...)` |
-| 4 | `<Nama Anggota 4> (<NIM>)` | `PendaftaranService` (transaksi), error handler, test & CI | `feature/pendaftaran-ci` | `PR #4 (reviewed by ...)` |
+| 1 | **Muhammad Andra Firdaus** (`2440506053`) | Backend: REST API `/api/v1`, `PendaftaranService`, Policy, Error Handling, Feature Test & CI | `feature/backend-api` | `PR #... (reviewed by ...)` |
+| 2 | **Muhammad Asyrof** (`2440506047`) | Database: Skema PostgreSQL (`LoPed_skema_postgres.sql`), constraint, indeks, dan penyelarasan seeder | `feature/database` | `PR #... (reviewed by ...)` |
+| 3 | `<Nama Anggota 3> (<NIM>)` | Tim Frontend: Penyelarasan kontrak API & uji endpoint via koleksi Postman | `feature/api-contract-postman` | `PR #... (reviewed by ...)` |
+| 4 | `<Nama Anggota 4> (<NIM>)` | Tim Frontend: Verifikasi skenario sukses/galat untuk integrasi UI, dokumentasi laporan & README | `feature/docs-qa` | `PR #... (reviewed by ...)` |
