@@ -6,7 +6,7 @@ enum AuthStatus { unknown, loggedOut, loggedIn }
 
 class AuthState extends ChangeNotifier {
   AuthState(this._repo, ApiClient api, {required this.onLogout}) {
-    api.onUnauthorized = _expired; // penanganan 401 global
+    api.onUnauthorized = _expired;
   }
   final AuthRepository _repo;
   final Future<void> Function() onLogout;
@@ -16,6 +16,8 @@ class AuthState extends ChangeNotifier {
   String? error;
   String? notice;
   int? userId;
+  String? userNama;
+  String? userEmail;
   Map<String, String> fieldErrors = {};
 
   void clearErrors() {
@@ -24,7 +26,6 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Pemulihan sesi saat aplikasi dibuka.
   Future<void> restore() async {
     if (!await _repo.hasToken()) {
       status = AuthStatus.loggedOut;
@@ -32,8 +33,9 @@ class AuthState extends ChangeNotifier {
       return;
     }
     userId = await _repo.userId();
+    userNama = await _repo.userNama();
+    userEmail = await _repo.userEmail();
     if (userId == null) {
-      // Sesi lama tanpa id user: minta login ulang.
       await _repo.clearSession();
       status = AuthStatus.loggedOut;
       notifyListeners();
@@ -41,9 +43,10 @@ class AuthState extends ChangeNotifier {
     }
     try {
       await _repo.checkSession();
+      userNama = await _repo.userNama();
+      userEmail = await _repo.userEmail();
       status = AuthStatus.loggedIn;
     } on ApiException catch (e) {
-      // 401 -> kembali ke login; offline -> tetap masuk memakai token tersimpan.
       status = e.status == 401 ? AuthStatus.loggedOut : AuthStatus.loggedIn;
     }
     notifyListeners();
@@ -56,6 +59,8 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
     try {
       userId = await _repo.login(email.trim(), password);
+      userNama = await _repo.userNama();
+      userEmail = await _repo.userEmail();
       status = AuthStatus.loggedIn;
       notice = null;
     } on ApiException catch (e) {
@@ -84,6 +89,8 @@ class AuthState extends ChangeNotifier {
         password: password,
         passwordConfirmation: passwordConfirmation,
       );
+      userNama = await _repo.userNama();
+      userEmail = await _repo.userEmail();
       status = AuthStatus.loggedIn;
       notice = null;
       success = true;
@@ -100,6 +107,8 @@ class AuthState extends ChangeNotifier {
     await _repo.logout();
     await onLogout();
     userId = null;
+    userNama = null;
+    userEmail = null;
     notice = null;
     status = AuthStatus.loggedOut;
     notifyListeners();

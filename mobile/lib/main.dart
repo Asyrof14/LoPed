@@ -9,7 +9,6 @@ import 'state/auth_state.dart';
 import 'state/lomba_list_state.dart';
 import 'state/pendaftaran_list_state.dart';
 import 'state/sync_state.dart';
-import 'ui/login_page.dart';
 import 'ui/home_shell.dart';
 
 Future<void> main() async {
@@ -51,14 +50,16 @@ class LoPedApp extends StatelessWidget {
     final status = context.watch<AuthState>().status;
     return MaterialApp(
       title: 'LoPed',
+      debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,
-      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-      home: switch (status) {
-        AuthStatus.unknown =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-        AuthStatus.loggedOut => const LoginPage(),
-        AuthStatus.loggedIn => const HomeShell(),
-      },
+      theme: ThemeData(
+        scaffoldBackgroundColor: Colors.white,
+        colorSchemeSeed: const Color(0xFFF5A623),
+        useMaterial3: true,
+      ),
+      home: status == AuthStatus.unknown
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : const HomeShell(),
     );
   }
 }

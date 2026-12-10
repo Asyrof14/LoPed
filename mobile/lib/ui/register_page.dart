@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../state/auth_state.dart';
+import '../state/lomba_list_state.dart';
+import '../state/pendaftaran_list_state.dart';
+import 'login_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -12,113 +15,249 @@ class _RegisterPageState extends State<RegisterPage> {
   final _nama = TextEditingController();
   final _email = TextEditingController();
   final _pass = TextEditingController();
-  final _passConfirm = TextEditingController();
-  bool _obscurePass = true;
-  bool _obscureConfirm = true;
+  final _konfirm = TextEditingController();
 
   @override
   void dispose() {
-    _nama.dispose();
-    _email.dispose();
-    _pass.dispose();
-    _passConfirm.dispose();
+    for (final c in [_nama, _email, _pass, _konfirm]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    final auth = context.read<AuthState>();
-    final ok = await auth.register(
-      nama: _nama.text,
-      email: _email.text,
+  Future<void> _handleRegister() async {
+    final a = context.read<AuthState>();
+    final ok = await a.register(
+      nama: _nama.text.trim(),
+      email: _email.text.trim(),
       password: _pass.text,
-      passwordConfirmation: _passConfirm.text,
+      passwordConfirmation: _konfirm.text,
     );
-    if (ok && mounted) {
-      Navigator.pop(context);
+    if (!mounted) return;
+
+    if (ok && a.status == AuthStatus.loggedIn) {
+      context.read<LombaListState>().load(refresh: true);
+      context.read<PendaftaranListState>().load(refresh: true);
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
     }
   }
+
+  InputDecoration _pillDecoration(String hint, {String? errorText}) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: Colors.black38, fontSize: 14),
+      errorText: errorText,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: const BorderSide(color: Colors.black45, width: 1),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: const BorderSide(color: Colors.black, width: 1.4),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: const BorderSide(color: Colors.red, width: 1),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: const BorderSide(color: Colors.red, width: 1.4),
+      ),
+    );
+  }
+
+  Widget _fieldLabel(String text) => Padding(
+        padding: const EdgeInsets.only(left: 14, bottom: 6),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final a = context.watch<AuthState>();
+    const accent = Color(0xFFE89B2D);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Akun LoPed')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          TextField(
-            controller: _nama,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: 'Nama lengkap',
-              errorText: a.fieldErrors['nama'],
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-              labelText: 'Email',
-              errorText: a.fieldErrors['email'],
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _pass,
-            obscureText: _obscurePass,
-            decoration: InputDecoration(
-              labelText: 'Kata sandi',
-              errorText: a.fieldErrors['password'],
-              suffixIcon: IconButton(
-                icon: Icon(
-                    _obscurePass ? Icons.visibility_off : Icons.visibility),
-                onPressed: () => setState(() => _obscurePass = !_obscurePass),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                      size: 20, color: Colors.black87),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _passConfirm,
-            obscureText: _obscureConfirm,
-            decoration: InputDecoration(
-              labelText: 'Konfirmasi kata sandi',
-              errorText: a.fieldErrors['password_confirmation'],
-              suffixIcon: IconButton(
-                icon: Icon(
-                    _obscureConfirm ? Icons.visibility_off : Icons.visibility),
-                onPressed: () =>
-                    setState(() => _obscureConfirm = !_obscureConfirm),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(26, 4, 26, 32),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Sign Up',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.black,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Buat akun baru untuk mengikuti dan membuat lomba di LoPed',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        const SizedBox(height: 26),
+
+                        _fieldLabel('Name'),
+                        TextField(
+                          controller: _nama,
+                          decoration: _pillDecoration(
+                            'Nama Lengkap',
+                            errorText: a.fieldErrors['nama'],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        _fieldLabel('Email'),
+                        TextField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: _pillDecoration(
+                            'nama@email.com',
+                            errorText: a.fieldErrors['email'],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        _fieldLabel('Password'),
+                        TextField(
+                          controller: _pass,
+                          obscureText: true,
+                          decoration: _pillDecoration(
+                            'Minimal 8 karakter',
+                            errorText: a.fieldErrors['password'],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        _fieldLabel('Confirm Password'),
+                        TextField(
+                          controller: _konfirm,
+                          obscureText: true,
+                          onSubmitted: (_) =>
+                              a.loading ? null : _handleRegister(),
+                          decoration: _pillDecoration(
+                            'Ulangi password',
+                            errorText: a.fieldErrors['password_confirmation'],
+                          ),
+                        ),
+
+                        if (a.error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Text(
+                              a.error!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.red, fontSize: 13),
+                            ),
+                          ),
+
+                        const SizedBox(height: 26),
+                        SizedBox(
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: a.loading ? null : _handleRegister,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: accent,
+                              foregroundColor: Colors.black,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                            child: a.loading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2, color: Colors.black87))
+                                : const Text(
+                                    'Sign Up',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'Sudah punya akun? ',
+                              style: TextStyle(
+                                  fontSize: 13.5, color: Colors.black54),
+                            ),
+                            GestureDetector(
+                              onTap: a.loading
+                                  ? null
+                                  : () {
+                                      a.clearErrors();
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) => const LoginPage()),
+                                      );
+                                    },
+                              child: const Text(
+                                'Sign In',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: accent,
+                                  decorationThickness: 2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          if (a.error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(a.error!, style: const TextStyle(color: Colors.red)),
-            ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: a.loading ? null : _submit,
-            child: a.loading
-                ? const SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('Daftar'),
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: a.loading
-                ? null
-                : () {
-                    a.clearErrors();
-                    Navigator.pop(context);
-                  },
-            child: const Text('Sudah punya akun? Masuk'),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

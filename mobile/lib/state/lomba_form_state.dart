@@ -29,22 +29,29 @@ class LombaFormState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// null = gagal (error tampil di form). Selain itu hasil penulisan.
+  /// Jika [lombaId] null -> buat baru (POST). Jika terisi -> edit (PUT).
   Future<WriteOutcome?> submit(
     Map<String, dynamic> body, {
     List<XFile> images = const [],
+    int? lombaId,
   }) async {
     submitting = true;
     generalError = null;
     fieldErrors = {};
     notifyListeners();
     try {
-      final imageUrls = await _cloudinary.uploadMultiple(images);
+      final uploadedUrls = await _cloudinary.uploadMultiple(images);
+      final existingUrls =
+          (body['gambar'] as List?)?.map((e) => e.toString()).toList() ?? [];
+
       final payload = {
         ...body,
-        'gambar': imageUrls,
+        'gambar': [...existingUrls, ...uploadedUrls],
       };
-      final o = await _repo.buatLomba(payload);
+
+      final o = lombaId == null
+          ? await _repo.buatLomba(payload)
+          : await _repo.editLomba(lombaId, payload);
       submitting = false;
       notifyListeners();
       return o;
